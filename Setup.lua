@@ -158,7 +158,6 @@ function ns.WelcomePages()
 			ListItem(L.BORDER, "Interface\\Icons\\INV_Misc_Gear_02", borders, "map", "border"),
 			ListItem(L.ZOOM_BUTTONS, "Interface\\Icons\\INV_Misc_Spyglass_02", {
 				{ "HOVER", L.ZOOM_HOVER }, { "ALWAYS", L.ZOOM_ALWAYS }, { "NEVER", L.ZOOM_NEVER } }, "map", "zoomButtons"),
-			Toggle(L.OVERLAY, L.WELCOME_OVERLAY_TT, "Interface\\Icons\\INV_Misc_Map02", "overlay", "enabled"),
 		} },
 		{ title = L.WELCOME_INFO, text = L.WELCOME_INFO_TEXT, items = Group("info"), preview = ShowHeader },
 		{ title = L.WELCOME_HEADER, text = L.WELCOME_HEADER_TEXT, compact = true, preview = ShowHeader, items = {
