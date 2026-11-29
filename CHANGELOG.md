@@ -7,6 +7,11 @@
 - **Named profiles**: choose the profile in the options, switching works at once without a reload (moved elements go back to their places of the new profile). Create, copy, delete, export and import profiles as text (Actions > Profiles, `/mundi profiles`). "Own settings for this character" becomes a profile named after the character.
 - **Presets** on the Actions page: classic, minimal and metal look; header for levelling (experience, zone, clock), max level (gold, zone, durability) or zone and clock.
 - **New header field: experience** in percent with the rested bonus in blue; the tooltip shows experience, what is left, rested experience and experience per hour in this session. At the highest level it shows the level.
+- **Round map**: choose "Round (Blizzard)" to keep Blizzard's round minimap and only use Mundi's header.
+- **Zone map on the minimap** (optional): zoomed out, the world map's zone map fades onto the minimap with your arrow on top.
+- **Zoom per zone**: the zoom you last used in a zone comes back when you return.
+- **More header texts**: hearthstone (destination or cooldown), group finder queue, guild and friends online, item level and speed, each with a tooltip.
+- **More header buttons** for the left and right field: bags, character, friends, guild, achievements and Mundi's options.
 - **Gold**: with Sundry loaded (bank view on) the gold tooltip uses Sundry's list, so both addons show the same characters and the warband bank.
 - **Other addons**: a note in chat when SexyMap, BasicMinimap or ElvUI also change the minimap; with MinimapButtonButton or a similar collector, Mundi's own button collector steps aside once.
 - The Actions page scrolls.

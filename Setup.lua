@@ -152,10 +152,13 @@ function ns.WelcomePages()
 	return {
 		{ title = L.WELCOME_STYLE, text = L.WELCOME_STYLE_TEXT, items = Group("style"), preview = ShowHeader },
 		{ title = L.WELCOME_MAP, text = L.WELCOME_MAP_TEXT, items = {
+			ListItem(L.SHAPE, "Interface\\Icons\\INV_Misc_Map_01", {
+				{ "SQUARE", L.SHAPE_SQUARE }, { "ROUND", L.SHAPE_ROUND } }, "map", "shape"),
 			ListItem(L.SIZE, "Interface\\Icons\\INV_Misc_Gem_Pearl_05", sizes, "map", "size"),
 			ListItem(L.BORDER, "Interface\\Icons\\INV_Misc_Gear_02", borders, "map", "border"),
 			ListItem(L.ZOOM_BUTTONS, "Interface\\Icons\\INV_Misc_Spyglass_02", {
 				{ "HOVER", L.ZOOM_HOVER }, { "ALWAYS", L.ZOOM_ALWAYS }, { "NEVER", L.ZOOM_NEVER } }, "map", "zoomButtons"),
+			Toggle(L.OVERLAY, L.WELCOME_OVERLAY_TT, "Interface\\Icons\\INV_Misc_Map02", "overlay", "enabled"),
 		} },
 		{ title = L.WELCOME_INFO, text = L.WELCOME_INFO_TEXT, items = Group("info"), preview = ShowHeader },
 		{ title = L.WELCOME_HEADER, text = L.WELCOME_HEADER_TEXT, compact = true, preview = ShowHeader, items = {

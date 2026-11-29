@@ -17,6 +17,7 @@ Kit.lua
 Core.lua
 Minimap.lua
 Extras.lua
+Overlay.lua
 Collector.lua
 Layout.lua
 WorldMap.lua

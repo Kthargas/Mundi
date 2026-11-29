@@ -112,11 +112,17 @@ end
 
 function O:BuildMap(category, layout)
 	Header(layout, L.SECTION_MAP)
-	self:Slider(category, "map", "size", L.SIZE, L.SIZE_TT, 140, 400, 2)
+	local shapeInit = self:Dropdown(category, "map", "shape", L.SHAPE, L.SHAPE_TT, {
+		{ key = "SQUARE", label = L.SHAPE_SQUARE },
+		{ key = "ROUND", label = L.SHAPE_ROUND },
+	})
+	local function Square() return ns.db.map.shape ~= "ROUND" end
+	DependsOn(self:Slider(category, "map", "size", L.SIZE, L.SIZE_TT, 140, 400, 2), shapeInit, Square)
 	local borders = {}
 	for _, style in ipairs(ns.map:GetAvailableBorders()) do borders[#borders + 1] = { key = style.key, label = style.label } end
 	local borderInit = self:Dropdown(category, "map", "border", L.BORDER, L.BORDER_TT, borders)
-	local function HasArt() return ns.db.map.border ~= "NONE" end
+	DependsOn(borderInit, shapeInit, Square)
+	local function HasArt() return ns.db.map.border ~= "NONE" and Square() end
 	DependsOn(self:Slider(category, "map", "borderScale", L.BORDER_SCALE, L.BORDER_SCALE_TT, 0.4, 1.6, 0.05, Percent), borderInit, HasArt)
 	DependsOn(self:Slider(category, "map", "borderOffset", L.BORDER_OFFSET, L.BORDER_OFFSET_TT, -10, 20, 1), borderInit, HasArt)
 	self:Dropdown(category, "map", "zoomButtons", L.ZOOM_BUTTONS, L.ZOOM_BUTTONS_TT, {
@@ -125,7 +131,15 @@ function O:BuildMap(category, layout)
 		{ key = "NEVER", label = L.ZOOM_NEVER },
 	})
 	self:Slider(category, "map", "autoZoom", L.AUTOZOOM, L.AUTOZOOM_TT, 0, 60, 1, Seconds)
+	self:Checkbox(category, "map", "zoneZoom", L.ZONE_ZOOM, L.ZONE_ZOOM_TT)
 	self:Slider(category, "map", "combatAlpha", L.COMBAT_ALPHA, L.COMBAT_ALPHA_TT, 0.1, 1, 0.05, Percent)
+
+	Header(layout, L.SECTION_OVERLAY)
+	local overlayInit = self:Checkbox(category, "overlay", "enabled", L.OVERLAY, L.OVERLAY_TT)
+	local function Overlay() return ns.db.overlay.enabled end
+	DependsOn(self:Slider(category, "overlay", "levels", L.OVERLAY_LEVELS, L.OVERLAY_LEVELS_TT, 1, 6, 1,
+		function(value) return L.OVERLAY_LEVELS_VALUE:format(value) end), overlayInit, Overlay)
+	DependsOn(self:Slider(category, "overlay", "alpha", L.OVERLAY_ALPHA, nil, 0.2, 1, 0.05, Percent), overlayInit, Overlay)
 
 	Header(layout, L.SECTION_DISPLAYS)
 	local coordsInit = self:CVarCheckbox(category, "minimapShowPlayerCoords", "MUNDI_CVAR_COORDS", L.COORDS, L.COORDS_TT)

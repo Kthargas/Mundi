@@ -752,6 +752,12 @@ local function PlaceButton(button)
 	local x, y = math.cos(angle), math.sin(angle)
 	local w = Minimap:GetWidth() / 2 + 5
 	local h = Minimap:GetHeight() / 2 + 5
+	if ns.IsRound() then
+		-- round map: on the circle, like every other minimap button
+		button:ClearAllPoints()
+		button:SetPoint("CENTER", Minimap, "CENTER", x * (w + 5), y * (h + 5))
+		return
+	end
 	-- Square edge, same maths LibDBIcon uses for square minimaps.
 	local diagW = math.sqrt(2 * w * w) - 10
 	local diagH = math.sqrt(2 * h * h) - 10

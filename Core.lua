@@ -7,16 +7,21 @@ ns.modules = {}
 
 -- Built-in game texture used as a square mask. The only own file is the logo.
 ns.SQUARE_MASK = "Interface\\Buttons\\WHITE8X8"
+-- Blizzard's own round mask (for the round map with Mundi's header)
+ns.ROUND_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+function ns.IsRound() return ns.db and ns.db.map.shape == "ROUND" end
 ns.ICON = "Interface\\AddOns\\" .. ADDON .. "\\Textures\\Icon"
 
 ns.DEFAULTS = {
 	map = {
+		shape = "SQUARE",
 		size = 198,
 		border = "DIALOG",
 		borderScale = 0.8,
 		borderOffset = 0,
 		zoomButtons = "HOVER",
 		autoZoom = 0,
+		zoneZoom = true,
 		coordsPos = "BELOW",
 		headerPos = "ABOVE",
 		headerGap = 1,
@@ -28,6 +33,12 @@ ns.DEFAULTS = {
 		combatAlpha = 1,
 		rightClick = "TRACKING",
 		middleClick = "COLLECTOR",
+	},
+	-- The zone map faded onto the minimap when zoomed out
+	overlay = {
+		enabled = false,
+		levels = 2,     -- shown at the outermost zoom steps
+		alpha = 0.7,
 	},
 	worldmap = {
 		caves = false,
