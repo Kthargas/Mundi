@@ -49,11 +49,8 @@ ns.PRESETS = {
 		end },
 }
 
-local SIZES = {
-	{ 160, L.SIZE_SMALL, "Interface\\Icons\\INV_Misc_Gem_Pearl_04" },
-	{ 198, L.SIZE_MEDIUM, "Interface\\Icons\\INV_Misc_Gem_Pearl_05" },
-	{ 250, L.SIZE_LARGE, "Interface\\Icons\\INV_Misc_Gem_Pearl_06" },
-}
+local SIZES = { 160, 180, 198, 220, 250, 300 }
+local SIZE_NAMES = { [160] = L.SIZE_SMALL, [198] = L.SIZE_MEDIUM, [250] = L.SIZE_LARGE }
 
 local function Find(key)
 	for _, p in ipairs(ns.PRESETS) do
@@ -90,6 +87,37 @@ ns.CONFLICTS = {
 ------------------------------------------------------------------------
 -- Welcome window (Kit)
 ------------------------------------------------------------------------
+-- While a header page is open the header stays visible, even when it fades out until mouseover.
+local function ShowHeader(on)
+	ns.headerPreview = on or nil
+	if ns.extras and ns.extras.fader then ns.extras:UpdateFader() end
+end
+
+local function Locked()
+	if InCombatLockdown() then ns.Print(L.NOT_IN_COMBAT) return true end
+end
+
+-- A setting chosen from a list: section.field = key
+local function ListItem(label, icon, values, section, field, set)
+	return { label = label, icon = icon, values = values,
+		value = function() return ns.db[section][field] end,
+		set = function(key)
+			if Locked() then return end
+			if set then set(key) else ns.db[section][field] = key end
+			Changed()
+		end }
+end
+
+local function Toggle(label, desc, icon, section, field)
+	return { label = label, desc = desc, icon = icon,
+		get = function() return ns.db[section][field] end,
+		click = function()
+			if Locked() then return end
+			ns.db[section][field] = not ns.db[section][field]
+			Changed()
+		end }
+end
+
 function ns.WelcomePages()
 	local function Group(group)
 		local items = {}
@@ -102,31 +130,51 @@ function ns.WelcomePages()
 		end
 		return items
 	end
-	local sizes = {}
-	for _, s in ipairs(SIZES) do
-		sizes[#sizes + 1] = { label = s[2], desc = L.PIXELS_SIZE:format(s[1]), icon = s[3],
-			get = function() return ns.db.map.size == s[1] end,
-			click = function()
-				if InCombatLockdown() then ns.Print(L.NOT_IN_COMBAT) return end
-				ns.db.map.size = s[1]
-				Changed()
-			end }
+	local map = ns.map
+	local sizes, borders, fields, infos = {}, {}, { { "NONE", L.FIELD_EMPTY } }, {}
+	for _, px in ipairs(SIZES) do
+		sizes[#sizes + 1] = { px, SIZE_NAMES[px] and ("%s (%d px)"):format(SIZE_NAMES[px], px) or ("%d px"):format(px) }
+	end
+	for _, style in ipairs(map and map.GetAvailableBorders and map:GetAvailableBorders() or {}) do
+		borders[#borders + 1] = { style.key, style.label }
+	end
+	for _, key in ipairs(map and map.DOCKABLE or {}) do fields[#fields + 1] = { key, L["EL_" .. key:upper()] } end
+	for _, info in ipairs(map and map.INFO or {}) do infos[#infos + 1] = { info.key, info.label } end
+	local function Field(side)
+		return function(key)
+			if ns.layout and ns.layout.SetField then
+				ns.layout:SetField(side, key)
+			else
+				ns.db.header[side == "LEFT" and "left" or "right"] = key
+			end
+		end
 	end
 	return {
-		{ title = L.WELCOME_STYLE, text = L.WELCOME_STYLE_TEXT, items = Group("style") },
-		{ title = L.WELCOME_SIZE, text = L.WELCOME_SIZE_TEXT, items = sizes },
-		{ title = L.WELCOME_INFO, text = L.WELCOME_INFO_TEXT, items = Group("info") },
+		{ title = L.WELCOME_STYLE, text = L.WELCOME_STYLE_TEXT, items = Group("style"), preview = ShowHeader },
+		{ title = L.WELCOME_MAP, text = L.WELCOME_MAP_TEXT, items = {
+			ListItem(L.SIZE, "Interface\\Icons\\INV_Misc_Gem_Pearl_05", sizes, "map", "size"),
+			ListItem(L.BORDER, "Interface\\Icons\\INV_Misc_Gear_02", borders, "map", "border"),
+			ListItem(L.ZOOM_BUTTONS, "Interface\\Icons\\INV_Misc_Spyglass_02", {
+				{ "HOVER", L.ZOOM_HOVER }, { "ALWAYS", L.ZOOM_ALWAYS }, { "NEVER", L.ZOOM_NEVER } }, "map", "zoomButtons"),
+		} },
+		{ title = L.WELCOME_INFO, text = L.WELCOME_INFO_TEXT, items = Group("info"), preview = ShowHeader },
+		{ title = L.WELCOME_HEADER, text = L.WELCOME_HEADER_TEXT, compact = true, preview = ShowHeader, items = {
+			ListItem(L.HEADER_POS, "Interface\\Icons\\INV_Misc_Map_01", {
+				{ "ABOVE", L.HEADER_ABOVE }, { "BELOW", L.HEADER_BELOW } }, "map", "headerPos"),
+			ListItem(L.FIELD_LEFT, "Interface\\Icons\\INV_Misc_Spyglass_03", fields, "header", "left", Field("LEFT")),
+			ListItem(L.FIELD_RIGHT, "Interface\\Icons\\INV_Misc_Spyglass_03", fields, "header", "right", Field("RIGHT")),
+			ListItem(L.INFO_LEFT, "Interface\\Icons\\INV_Misc_Note_01", infos, "header", "infoLeft"),
+			ListItem(L.INFO_CENTER, "Interface\\Icons\\INV_Misc_Note_01", infos, "header", "infoCenter"),
+			ListItem(L.INFO_RIGHT, "Interface\\Icons\\INV_Misc_Note_01", infos, "header", "infoRight"),
+			Toggle(L.HEADER_BG, nil, "Interface\\Icons\\INV_Fabric_Linen_01", "header", "background"),
+			Toggle(L.HEADER_FULL, nil, "Interface\\Icons\\INV_Misc_Map02", "map", "headerFull"),
+			Toggle(L.HEADER_FADE, nil, "Interface\\Icons\\Spell_Nature_Invisibilty", "map", "headerFade"),
+		} },
 		{ title = L.WELCOME_FINISH, text = L.WELCOME_FINISH_TEXT, items = {
 			{ label = L.WELCOME_COLLECTOR, desc = L.WELCOME_COLLECTOR_TT, icon = ns.ICON,
 				get = function() return ns.db.collector.enabled end,
 				click = function()
 					ns.db.collector.enabled = not ns.db.collector.enabled
-					Changed()
-				end },
-			{ label = L.HEADER_FADE, desc = L.WELCOME_FADE_TT, icon = "Interface\\Icons\\Spell_Nature_Invisibilty",
-				get = function() return ns.db.map.headerFade end,
-				click = function()
-					ns.db.map.headerFade = not ns.db.map.headerFade
 					Changed()
 				end },
 			{ label = L.LAYOUT_EDIT, desc = L.WELCOME_LAYOUT_TT, icon = "Interface\\Icons\\INV_Misc_Wrench_01",

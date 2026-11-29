@@ -2,7 +2,7 @@
 
 ## 1.2.0 - 2026-11-29
 
-- **Welcome window** on the first start: look, size, header fields, button collector, header on mouseover and the layout editor, in four steps. `/mundi setup` opens it again.
+- **Welcome window** on the first start, in five steps: look; size, frame and zoom buttons; header preset; header in detail (position, button left and right, the three texts, background, full width, fade); button collector and layout editor. Every choice shows on the minimap at once, and the header stays visible while its pages are open. `/mundi setup` opens it again.
 - **What's new** after an update: a small window lists the changes (can be switched off).
 - **Named profiles**: choose the profile in the options, switching works at once without a reload (moved elements go back to their places of the new profile). Create, copy, delete, export and import profiles as text (Actions > Profiles, `/mundi profiles`). "Own settings for this character" becomes a profile named after the character.
 - **Presets** on the Actions page: classic, minimal and metal look; header for levelling (experience, zone, clock), max level (gold, zone, durability) or zone and clock.

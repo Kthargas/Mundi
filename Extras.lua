@@ -174,7 +174,8 @@ function E:CreateFader()
 end
 
 function E:UpdateFader()
-	if ns.db.map.headerFade then
+	-- ns.headerPreview: a page of the welcome window shows the header
+	if ns.db.map.headerFade and not ns.headerPreview then
 		self.fader:Show()
 	else
 		self.fader:Hide()

@@ -278,6 +278,10 @@ L.WELCOME_STYLE = "Choose a look"
 L.WELCOME_STYLE_TEXT = "All frames come from the game's own art. The thickness and the distance of the frame can be tuned in the options."
 L.WELCOME_SIZE = "How big?"
 L.WELCOME_SIZE_TEXT = "Edit Mode still moves and scales the minimap as a whole."
+L.WELCOME_MAP = "Size and frame"
+L.WELCOME_MAP_TEXT = "Every change shows on the minimap right away. Edit Mode still moves and scales the minimap as a whole."
+L.WELCOME_HEADER = "Header in detail"
+L.WELCOME_HEADER_TEXT = "Pick the buttons at both ends and the three texts yourself. The header stays visible while this page is open."
 L.WELCOME_INFO = "What should the header show?"
 L.WELCOME_INFO_TEXT = "Three text fields above the map. Hover for details, click to open the matching window. Every field can be changed later."
 L.WELCOME_FINISH = "Almost done"
@@ -292,7 +296,7 @@ L.NEWS = {
 	"New header field: experience with rested bonus; the tooltip shows experience per hour.",
 	"The gold tooltip uses Sundry's list when Sundry is loaded, so both show the same gold.",
 	"A note when another minimap addon is loaded; with a button collector like MinimapButtonButton Mundi's own collector steps aside.",
-	"A welcome window on the first start; /mundi setup opens it again.",
+	"A welcome window on the first start, with every header button and text to choose; /mundi setup opens it again.",
 }
 
 if GetLocale() == "deDE" then
@@ -561,6 +565,10 @@ if GetLocale() == "deDE" then
 	L.WELCOME_STYLE_TEXT = "Alle Rahmen stammen aus der Grafik des Spiels. Dicke und Abstand des Rahmens lassen sich in den Optionen einstellen."
 	L.WELCOME_SIZE = "Wie groß?"
 	L.WELCOME_SIZE_TEXT = "Der Bearbeitungsmodus verschiebt und skaliert die Minimap weiterhin als Ganzes."
+	L.WELCOME_MAP = "Größe und Rahmen"
+	L.WELCOME_MAP_TEXT = "Jede Änderung zeigt sich sofort an der Minimap. Der Bearbeitungsmodus verschiebt und skaliert die Minimap weiterhin als Ganzes."
+	L.WELCOME_HEADER = "Kopfzeile im Detail"
+	L.WELCOME_HEADER_TEXT = "Wähle die Buttons an beiden Enden und die drei Texte selbst. Solange diese Seite offen ist, bleibt die Kopfzeile sichtbar."
 	L.WELCOME_INFO = "Was soll die Kopfzeile zeigen?"
 	L.WELCOME_INFO_TEXT = "Drei Textfelder über der Karte. Mit der Maus darüber gibt es Details, ein Klick öffnet das passende Fenster. Jedes Feld lässt sich später ändern."
 	L.WELCOME_FINISH = "Fast fertig"
@@ -575,7 +583,7 @@ if GetLocale() == "deDE" then
 		"Neues Kopfzeilenfeld: Erfahrung mit Erholungsbonus; der Tooltip zeigt Erfahrung pro Stunde.",
 		"Der Gold-Tooltip nutzt die Liste von Sundry, wenn Sundry geladen ist, damit beide dasselbe Gold zeigen.",
 		"Ein Hinweis, wenn ein anderes Minimap-Addon geladen ist; mit einem Button-Sammler wie MinimapButtonButton tritt Mundis eigener Sammler zurück.",
-		"Ein Willkommensfenster beim ersten Start; /mundi setup öffnet es erneut.",
+		"Ein Willkommensfenster beim ersten Start, in dem du jeden Button und Text der Kopfzeile wählst; /mundi setup öffnet es erneut.",
 	}
 end
 
