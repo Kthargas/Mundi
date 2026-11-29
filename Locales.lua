@@ -337,7 +337,9 @@ L.WM_DETAIL = "Minimap detail when zoomed in"
 L.WM_DETAIL_TT = "Zooming into a zone on the world map, the game's minimap pictures of that area fade in over the painted map: paths, trees, buildings. The closer you zoom, the stronger."
 L.WM_DETAIL_FROM = "Fades in from"
 L.WM_DETAIL_FROM_TT = "How far you have to zoom in before the minimap detail starts (0% = right away)."
-L.WM_DETAIL_ALPHA = "Strength at the closest zoom"
+L.WM_DETAIL_ALPHA = "Strength at Blizzard's closest zoom"
+L.WM_EXTRA_ZOOM = "Extra zoom steps"
+L.WM_EXTRA_ZOOM_TT = "Zone maps zoom closer than Blizzard's map, each step 1.5 times. On these steps the minimap detail covers the map completely. Not inside instances and battlegrounds. Takes effect the next time a map opens."
 L.NEWS = {
 	"Named profiles: switch at once without a reload, copy, delete, export and import them (Actions > Profiles).",
 	"Presets for the look (classic, minimal, metal) and the header (levelling, max level, zone and clock).",
@@ -682,7 +684,9 @@ if GetLocale() == "deDE" then
 	L.WM_DETAIL_TT = "Zoomst du auf der Weltkarte in eine Zone, blenden die Minimap-Bilder dieser Gegend über die gemalte Karte: Wege, Bäume, Gebäude. Je näher, desto stärker."
 	L.WM_DETAIL_FROM = "Blendet ein ab"
 	L.WM_DETAIL_FROM_TT = "Wie weit du hineinzoomen musst, bevor die Minimap-Details einsetzen (0 % = sofort)."
-	L.WM_DETAIL_ALPHA = "Stärke ganz nah"
+	L.WM_DETAIL_ALPHA = "Stärke bei Blizzards nächster Stufe"
+	L.WM_EXTRA_ZOOM = "Zusätzliche Zoomstufen"
+	L.WM_EXTRA_ZOOM_TT = "Zonenkarten lassen sich weiter heranzoomen als bei Blizzard, jede Stufe 1,5-fach. Auf diesen Stufen deckt das Minimap-Bild die Karte ganz ab. Nicht in Instanzen und Schlachtfeldern. Wirkt, sobald eine Karte neu geöffnet wird."
 end
 
 BINDING_HEADER_MUNDI = L.BINDING_HEADER

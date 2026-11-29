@@ -214,6 +214,8 @@ function O:BuildWorldMap(category, layout)
 	DependsOn(self:Slider(category, "worldmap", "detailFrom", L.WM_DETAIL_FROM, L.WM_DETAIL_FROM_TT, 0, 0.9, 0.05, Percent),
 		detailInit, Detail)
 	DependsOn(self:Slider(category, "worldmap", "detailAlpha", L.WM_DETAIL_ALPHA, nil, 0.2, 1, 0.05, Percent), detailInit, Detail)
+	DependsOn(self:Slider(category, "worldmap", "extraZoom", L.WM_EXTRA_ZOOM, L.WM_EXTRA_ZOOM_TT, 0, 5, 1,
+		function(value) return value == 0 and L.OFF or ("+%d"):format(value) end), detailInit, Detail)
 	self:Checkbox(category, "worldmap", "levelHover", L.WM_LEVEL_HOVER, L.WM_LEVEL_HOVER_TT)
 	self:Checkbox(category, "worldmap", "levelMap", L.WM_LEVEL_MAP, L.WM_LEVEL_MAP_TT)
 	self:CVarCheckbox(category, "mapFade", "MUNDI_CVAR_MAPFADE", L.WM_FADE, L.WM_FADE_TT)

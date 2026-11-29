@@ -52,6 +52,10 @@ function D:Setup()
 	f:SetFrameLevel(level or canvas:GetFrameLevel() + 3)
 
 	hooksecurefunc(WorldMapFrame, "OnMapChanged", function() D:Rebuild() end)
+	local sc = WorldMapFrame.ScrollContainer
+	if sc and sc.CreateZoomLevels then
+		hooksecurefunc(sc, "CreateZoomLevels", function(container) D:ExtendZoom(container) end)
+	end
 	canvas:HookScript("OnSizeChanged", function() D:Rebuild() end)
 
 	-- follows the zoom while the map is open (the driver is a child of the map, so it stops with it)
@@ -61,26 +65,55 @@ function D:Setup()
 	self.ready = true
 end
 
--- How far the map is zoomed in: 0 = whole zone, 1 = closest
-local function ZoomFraction()
+-- Closer zoom on zone maps: more steps after Blizzard's closest one, each 1.5 times closer. There the
+-- minimap detail takes over completely. A new list (Blizzard's own is not changed), only for zone maps
+-- with minimap tiles and never while you are in an instance or battleground (Blizzard reads these
+-- steps for clicks on the map there).
+local STEP = 1.5
+function D:ExtendZoom(sc)
+	sc.mundiBlizzardMax = nil
+	local extra = db().detail and db().extraZoom or 0
+	if extra <= 0 or IsInInstance() then return end
+	local info = sc.mapID and C_Map.GetMapInfo(sc.mapID)
+	if not (info and info.mapType == ZONE) then return end
+	local cont = C_Map.GetWorldPosFromMapPos(sc.mapID, CreateVector2D(0.5, 0.5))
+	if not (cont and ns.MINIMAP_TILES[cont]) then return end
+	local levels = sc.zoomLevels
+	local last = levels and levels[#levels]
+	if not (last and last.scale) then return end
+	local list = {}
+	for i, level in ipairs(levels) do list[i] = level end
+	for i = 1, extra do
+		list[#list + 1] = { scale = last.scale * STEP ^ i, layerIndex = last.layerIndex }
+	end
+	sc.zoomLevels = list
+	sc.mundiBlizzardMax = last.scale
+end
+
+-- Strength of the detail at the current zoom: from detailFrom up to Blizzard's closest step it rises to
+-- detailAlpha, on Mundi's extra steps further to fully covering the painted map.
+local function DetailAlpha(o)
 	local sc = WorldMapFrame.ScrollContainer
 	if not (sc and sc.GetCanvasScale and sc.GetScaleForMinZoom and sc.GetScaleForMaxZoom) then return 0 end
 	local cur, low, high = sc:GetCanvasScale(), sc:GetScaleForMinZoom(), sc:GetScaleForMaxZoom()
 	if not (cur and low and high) or high <= low then return 0 end
-	return math.max(0, math.min(1, (cur - low) / (high - low)))
+	local mid = sc.mundiBlizzardMax or high
+	local strength = o.detailAlpha or 0.75
+	if cur > mid and high > mid then
+		local p = math.min(1, (cur - mid) / (high - mid))
+		return strength + (1 - strength) * p
+	end
+	local z = math.max(0, math.min(1, (cur - low) / math.max(0.0001, mid - low)))
+	local from = o.detailFrom or 0.25
+	if z <= from then return 0 end
+	local p = (z - from) / math.max(0.01, 1 - from)
+	return strength * p * p * (3 - 2 * p)   -- smooth start and end
 end
 
 function D:UpdateAlpha()
 	local o = db()
 	local goal = 0
-	if o.detail and self.count and self.count > 0 then
-		local from = o.detailFrom or 0.25
-		local z = ZoomFraction()
-		if z > from then
-			local p = (z - from) / math.max(0.01, 1 - from)
-			goal = (o.detailAlpha or 0.75) * p * p * (3 - 2 * p)   -- smooth start and end
-		end
-	end
+	if o.detail and self.count and self.count > 0 then goal = DetailAlpha(o) end
 	if math.abs(goal - self.alpha) < 0.005 then return end
 	self.alpha = goal
 	self.frame:SetAlpha(goal)

@@ -38,6 +38,7 @@ ns.DEFAULTS = {
 		detail = true,
 		detailFrom = 0.25,
 		detailAlpha = 0.75,
+		extraZoom = 3,
 		caves = false,
 		width = nil,
 		coords = true,
