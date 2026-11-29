@@ -297,13 +297,6 @@ L.SHAPE_SQUARE = "Square"
 L.SHAPE_ROUND = "Round (Blizzard)"
 L.ZONE_ZOOM = "Remember zoom per zone"
 L.ZONE_ZOOM_TT = "The zoom you last used in a zone comes back when you return there, indoors and outdoors separately."
-L.SECTION_OVERLAY = "Zone map on the minimap"
-L.OVERLAY = "Fade in the zone map when zoomed out"
-L.OVERLAY_TT = "At the outer zoom steps the map of the world map fades onto the minimap: roads, towns and names at a glance. Your arrow stays on top; the points on the minimap (herbs, quests) lie below and shine through. Outdoors only, and not while the minimap rotates."
-L.OVERLAY_LEVELS = "Zoom steps"
-L.OVERLAY_LEVELS_TT = "At how many of the outermost zoom steps the zone map is shown."
-L.OVERLAY_LEVELS_VALUE = "outer %d"
-L.OVERLAY_ALPHA = "Opacity of the zone map"
 L.EL_BAGS = "Bags"
 L.EL_CHARACTER = "Character"
 L.EL_FRIENDS = "Friends"
@@ -340,11 +333,16 @@ L.TT_CLICK_FRIENDS = "Click: open friends list"
 L.TT_ILVL_EQUIPPED = "Equipped"
 L.TT_ILVL_BEST = "Best in bags"
 
+L.WM_DETAIL = "Minimap detail when zoomed in"
+L.WM_DETAIL_TT = "Zooming into a zone on the world map, the game's minimap pictures of that area fade in over the painted map: paths, trees, buildings. The closer you zoom, the stronger."
+L.WM_DETAIL_FROM = "Fades in from"
+L.WM_DETAIL_FROM_TT = "How far you have to zoom in before the minimap detail starts (0% = right away)."
+L.WM_DETAIL_ALPHA = "Strength at the closest zoom"
 L.NEWS = {
 	"Named profiles: switch at once without a reload, copy, delete, export and import them (Actions > Profiles).",
 	"Presets for the look (classic, minimal, metal) and the header (levelling, max level, zone and clock).",
 	"New header field: experience with rested bonus; the tooltip shows experience per hour.",
-	"Round map with Mundi's header, the zone map fading onto the zoomed-out minimap and zoom per zone.",
+	"Round map with Mundi's header, minimap detail on the zoomed-in world map and zoom per zone.",
 	"More header texts (hearthstone, queue, guild, friends, item level, speed) and buttons (bags, character, friends, guild, achievements, options).",
 	"The gold tooltip uses Sundry's list when Sundry is loaded, so both show the same gold.",
 	"A note when another minimap addon is loaded; with a button collector like MinimapButtonButton Mundi's own collector steps aside.",
@@ -633,7 +631,7 @@ if GetLocale() == "deDE" then
 		"Profile mit Namen: sofort wechseln ohne Neuladen, kopieren, löschen, exportieren und importieren (Aktionen > Profile).",
 		"Vorlagen für den Stil (klassisch, schlicht, Metall) und die Kopfzeile (Leveln, Höchststufe, Zone und Uhr).",
 		"Neues Kopfzeilenfeld: Erfahrung mit Erholungsbonus; der Tooltip zeigt Erfahrung pro Stunde.",
-		"Runde Karte mit Mundis Kopfzeile, die Zonenkarte auf der herausgezoomten Minimap und Zoom pro Zone.",
+		"Runde Karte mit Mundis Kopfzeile, Minimap-Details auf der hineingezoomten Weltkarte und Zoom pro Zone.",
 		"Mehr Kopfzeilen-Texte (Ruhestein, Warteschlange, Gilde, Freunde, Gegenstandsstufe, Tempo) und Buttons (Taschen, Charakter, Freunde, Gilde, Erfolge, Optionen).",
 		"Der Gold-Tooltip nutzt die Liste von Sundry, wenn Sundry geladen ist, damit beide dasselbe Gold zeigen.",
 		"Ein Hinweis, wenn ein anderes Minimap-Addon geladen ist; mit einem Button-Sammler wie MinimapButtonButton tritt Mundis eigener Sammler zurück.",
@@ -645,13 +643,6 @@ if GetLocale() == "deDE" then
 	L.SHAPE_ROUND = "Rund (Blizzard)"
 	L.ZONE_ZOOM = "Zoom pro Zone merken"
 	L.ZONE_ZOOM_TT = "Der Zoom, den du zuletzt in einer Zone hattest, kommt zurück, wenn du wieder dort bist, drinnen und draußen getrennt."
-	L.SECTION_OVERLAY = "Zonenkarte auf der Minimap"
-	L.OVERLAY = "Zonenkarte beim Herauszoomen einblenden"
-	L.OVERLAY_TT = "In den äußeren Zoomstufen blendet die Karte der Weltkarte auf die Minimap: Wege, Orte und Namen auf einen Blick. Dein Pfeil bleibt obenauf; die Punkte der Minimap (Kräuter, Quests) liegen darunter und scheinen durch. Nur im Freien und nicht, solange sich die Minimap dreht."
-	L.OVERLAY_LEVELS = "Zoomstufen"
-	L.OVERLAY_LEVELS_TT = "In wie vielen der äußersten Zoomstufen die Zonenkarte erscheint."
-	L.OVERLAY_LEVELS_VALUE = "äußere %d"
-	L.OVERLAY_ALPHA = "Deckkraft der Zonenkarte"
 	L.EL_BAGS = "Taschen"
 	L.EL_CHARACTER = "Charakter"
 	L.EL_FRIENDS = "Freunde"
@@ -687,6 +678,11 @@ if GetLocale() == "deDE" then
 	L.TT_CLICK_FRIENDS = "Klick: Freundesliste öffnen"
 	L.TT_ILVL_EQUIPPED = "Angelegt"
 	L.TT_ILVL_BEST = "Bestes in den Taschen"
+	L.WM_DETAIL = "Minimap-Details beim Hineinzoomen"
+	L.WM_DETAIL_TT = "Zoomst du auf der Weltkarte in eine Zone, blenden die Minimap-Bilder dieser Gegend über die gemalte Karte: Wege, Bäume, Gebäude. Je näher, desto stärker."
+	L.WM_DETAIL_FROM = "Blendet ein ab"
+	L.WM_DETAIL_FROM_TT = "Wie weit du hineinzoomen musst, bevor die Minimap-Details einsetzen (0 % = sofort)."
+	L.WM_DETAIL_ALPHA = "Stärke ganz nah"
 end
 
 BINDING_HEADER_MUNDI = L.BINDING_HEADER

@@ -134,13 +134,6 @@ function O:BuildMap(category, layout)
 	self:Checkbox(category, "map", "zoneZoom", L.ZONE_ZOOM, L.ZONE_ZOOM_TT)
 	self:Slider(category, "map", "combatAlpha", L.COMBAT_ALPHA, L.COMBAT_ALPHA_TT, 0.1, 1, 0.05, Percent)
 
-	Header(layout, L.SECTION_OVERLAY)
-	local overlayInit = self:Checkbox(category, "overlay", "enabled", L.OVERLAY, L.OVERLAY_TT)
-	local function Overlay() return ns.db.overlay.enabled end
-	DependsOn(self:Slider(category, "overlay", "levels", L.OVERLAY_LEVELS, L.OVERLAY_LEVELS_TT, 1, 6, 1,
-		function(value) return L.OVERLAY_LEVELS_VALUE:format(value) end), overlayInit, Overlay)
-	DependsOn(self:Slider(category, "overlay", "alpha", L.OVERLAY_ALPHA, nil, 0.2, 1, 0.05, Percent), overlayInit, Overlay)
-
 	Header(layout, L.SECTION_DISPLAYS)
 	local coordsInit = self:CVarCheckbox(category, "minimapShowPlayerCoords", "MUNDI_CVAR_COORDS", L.COORDS, L.COORDS_TT)
 	DependsOn(self:Dropdown(category, "map", "coordsPos", L.COORDS_POS, nil, {
@@ -216,6 +209,11 @@ function O:BuildWorldMap(category, layout)
 	Header(layout, L.SECTION_WORLDMAP)
 	self:Checkbox(category, "worldmap", "coords", L.WM_COORDS, L.WM_COORDS_TT)
 	self:Checkbox(category, "worldmap", "caves", L.WM_CAVES, L.WM_CAVES_TT)
+	local detailInit = self:Checkbox(category, "worldmap", "detail", L.WM_DETAIL, L.WM_DETAIL_TT)
+	local function Detail() return ns.db.worldmap.detail end
+	DependsOn(self:Slider(category, "worldmap", "detailFrom", L.WM_DETAIL_FROM, L.WM_DETAIL_FROM_TT, 0, 0.9, 0.05, Percent),
+		detailInit, Detail)
+	DependsOn(self:Slider(category, "worldmap", "detailAlpha", L.WM_DETAIL_ALPHA, nil, 0.2, 1, 0.05, Percent), detailInit, Detail)
 	self:Checkbox(category, "worldmap", "levelHover", L.WM_LEVEL_HOVER, L.WM_LEVEL_HOVER_TT)
 	self:Checkbox(category, "worldmap", "levelMap", L.WM_LEVEL_MAP, L.WM_LEVEL_MAP_TT)
 	self:CVarCheckbox(category, "mapFade", "MUNDI_CVAR_MAPFADE", L.WM_FADE, L.WM_FADE_TT)

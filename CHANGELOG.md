@@ -8,7 +8,7 @@
 - **Presets** on the Actions page: classic, minimal and metal look; header for levelling (experience, zone, clock), max level (gold, zone, durability) or zone and clock.
 - **New header field: experience** in percent with the rested bonus in blue; the tooltip shows experience, what is left, rested experience and experience per hour in this session. At the highest level it shows the level.
 - **Round map**: choose "Round (Blizzard)" to keep Blizzard's round minimap and only use Mundi's header.
-- **Zone map on the minimap** (optional): zoomed out, the world map's zone map fades onto the minimap with your arrow on top.
+- **Minimap detail on the world map**: zooming into a zone, the game's minimap pictures fade in over the painted map, the closer the stronger. The tile table comes from OpenMap (MIT License).
 - **Zoom per zone**: the zoom you last used in a zone comes back when you return.
 - **More header texts**: hearthstone (destination or cooldown), group finder queue, guild and friends online, item level and speed, each with a tooltip.
 - **More header buttons** for the left and right field: bags, character, friends, guild, achievements and Mundi's options.

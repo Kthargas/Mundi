@@ -17,10 +17,11 @@ Kit.lua
 Core.lua
 Minimap.lua
 Extras.lua
-Overlay.lua
 Collector.lua
 Layout.lua
 WorldMap.lua
+Data\MinimapTiles.lua
+WorldDetail.lua
 Levels.lua
 Options.lua
 Setup.lua

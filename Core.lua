@@ -34,13 +34,10 @@ ns.DEFAULTS = {
 		rightClick = "TRACKING",
 		middleClick = "COLLECTOR",
 	},
-	-- The zone map faded onto the minimap when zoomed out
-	overlay = {
-		enabled = false,
-		levels = 2,     -- shown at the outermost zoom steps
-		alpha = 0.7,
-	},
 	worldmap = {
+		detail = true,
+		detailFrom = 0.25,
+		detailAlpha = 0.75,
 		caves = false,
 		width = nil,
 		coords = true,
