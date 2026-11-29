@@ -62,8 +62,10 @@ own settings window (Esc > Options > AddOns > Mundi, with the pages Header, Addo
 - Right and middle click on the map: tracking menu, calendar, addon button window, layout editor, options or just the Blizzard ping.
 - Header text fields with tooltips and clicks: gold of all your characters and this session's gain, latency and addon memory, durability per item (click: character), free slots per bag (click: bags), local and server time (click: calendar).
 - Instance info tooltip with your saved instances (bosses killed, time to reset).
-- Own settings per character (optional).
-- Header: one bar with a square field at each end and three text fields in between. Each field holds one function (tracking, calendar, day/night, addon compartment or the Mundi addon button) as a bare icon that is part of the header; everything else stays a normal, movable element. The text fields show zone name, clock, local or server time, gold, latency, frame rate, coordinates, durability or free bag slots. The header background can be hidden.
+- Named profiles that switch at once, with copy, delete, export and import as text (`/mundi profiles`).
+- Presets for the look (classic, minimal, metal) and the header (levelling, max level, zone and clock).
+- A welcome window on the first start (`/mundi setup`) and a "What's new" window after updates.
+- Header: one bar with a square field at each end and three text fields in between. Each field holds one function (tracking, calendar, day/night, addon compartment or the Mundi addon button) as a bare icon that is part of the header; everything else stays a normal, movable element. The text fields show zone name, clock, local or server time, gold, latency, frame rate, coordinates, durability, free bag slots or experience (with rested bonus and experience per hour in the tooltip). The header background can be hidden.
 - Layout editor (`/mundi layout`): drag every minimap button and display (mail, tracking, calendar, clock, zoom, ...) to any spot around the map, change its size (mouse wheel) and layer (Shift + mouse wheel), and change every setting of the map, header and other elements right there, with Blizzard's Edit Mode look.
 - Optionally hide Blizzard's addon compartment, which mostly duplicates the collected buttons.
 - Key bindings for the addon button window and the options; entry in the addon compartment.
@@ -93,3 +95,7 @@ German and English.
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Credits
+
+The tables of minimap tiles (`Data/MinimapTiles.lua`, minimap detail on the world map) and of the map pieces of unexplored areas (`Data/MapReveal.lua`) come from [OpenMap](https://github.com/openmap-world/openmap), MIT License, copyright (c) 2026 OpenMap contributors.

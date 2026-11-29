@@ -112,11 +112,17 @@ end
 
 function O:BuildMap(category, layout)
 	Header(layout, L.SECTION_MAP)
-	self:Slider(category, "map", "size", L.SIZE, L.SIZE_TT, 140, 400, 2)
+	local shapeInit = self:Dropdown(category, "map", "shape", L.SHAPE, L.SHAPE_TT, {
+		{ key = "SQUARE", label = L.SHAPE_SQUARE },
+		{ key = "ROUND", label = L.SHAPE_ROUND },
+	})
+	local function Square() return ns.db.map.shape ~= "ROUND" end
+	DependsOn(self:Slider(category, "map", "size", L.SIZE, L.SIZE_TT, 140, 400, 2), shapeInit, Square)
 	local borders = {}
 	for _, style in ipairs(ns.map:GetAvailableBorders()) do borders[#borders + 1] = { key = style.key, label = style.label } end
 	local borderInit = self:Dropdown(category, "map", "border", L.BORDER, L.BORDER_TT, borders)
-	local function HasArt() return ns.db.map.border ~= "NONE" end
+	DependsOn(borderInit, shapeInit, Square)
+	local function HasArt() return ns.db.map.border ~= "NONE" and Square() end
 	DependsOn(self:Slider(category, "map", "borderScale", L.BORDER_SCALE, L.BORDER_SCALE_TT, 0.4, 1.6, 0.05, Percent), borderInit, HasArt)
 	DependsOn(self:Slider(category, "map", "borderOffset", L.BORDER_OFFSET, L.BORDER_OFFSET_TT, -10, 20, 1), borderInit, HasArt)
 	self:Dropdown(category, "map", "zoomButtons", L.ZOOM_BUTTONS, L.ZOOM_BUTTONS_TT, {
@@ -125,6 +131,7 @@ function O:BuildMap(category, layout)
 		{ key = "NEVER", label = L.ZOOM_NEVER },
 	})
 	self:Slider(category, "map", "autoZoom", L.AUTOZOOM, L.AUTOZOOM_TT, 0, 60, 1, Seconds)
+	self:Checkbox(category, "map", "zoneZoom", L.ZONE_ZOOM, L.ZONE_ZOOM_TT)
 	self:Slider(category, "map", "combatAlpha", L.COMBAT_ALPHA, L.COMBAT_ALPHA_TT, 0.1, 1, 0.05, Percent)
 
 	Header(layout, L.SECTION_DISPLAYS)
@@ -143,11 +150,8 @@ function O:BuildMap(category, layout)
 	self:Dropdown(category, "map", "middleClick", L.MIDDLE_CLICK, nil, actions)
 
 	Header(layout, L.SECTION_PROFILE)
-	local own = Settings.RegisterProxySetting(category, "MUNDI_CHAR_OWN", Settings.VarType.Boolean, L.OWN_PROFILE, false,
-		function() return ns.char.own and true or false end,
-		function(value) ns.SetOwnProfile(value) end)
-	self.settings[#self.settings + 1] = own
-	Settings.CreateCheckbox(category, own, L.OWN_PROFILE_TT)
+	self.settings[#self.settings + 1] = ns.Kit.ProfileSetting(category, "MUNDI_PROFILE")
+	self.settings[#self.settings + 1] = ns.Kit.NewsSetting(category, "MUNDI_NEWS")
 end
 
 function O:BuildHeader(category, layout)
@@ -205,6 +209,18 @@ function O:BuildWorldMap(category, layout)
 	Header(layout, L.SECTION_WORLDMAP)
 	self:Checkbox(category, "worldmap", "coords", L.WM_COORDS, L.WM_COORDS_TT)
 	self:Checkbox(category, "worldmap", "caves", L.WM_CAVES, L.WM_CAVES_TT)
+	self:Dropdown(category, "worldmap", "fog", L.WM_FOG, L.WM_FOG_TT, {
+		{ key = "BLIZZARD", label = L.WM_FOG_ON },
+		{ key = "SHOW", label = L.WM_FOG_OFF },
+		{ key = "DIM", label = L.WM_FOG_DIM },
+	})
+	local detailInit = self:Checkbox(category, "worldmap", "detail", L.WM_DETAIL, L.WM_DETAIL_TT)
+	local function Detail() return ns.db.worldmap.detail end
+	DependsOn(self:Slider(category, "worldmap", "detailFrom", L.WM_DETAIL_FROM, L.WM_DETAIL_FROM_TT, 0, 0.9, 0.05, Percent),
+		detailInit, Detail)
+	DependsOn(self:Slider(category, "worldmap", "detailAlpha", L.WM_DETAIL_ALPHA, nil, 0.2, 1, 0.05, Percent), detailInit, Detail)
+	DependsOn(self:Slider(category, "worldmap", "extraZoom", L.WM_EXTRA_ZOOM, L.WM_EXTRA_ZOOM_TT, 0, 5, 1,
+		function(value) return value == 0 and L.OFF or ("+%d"):format(value) end), detailInit, Detail)
 	self:Checkbox(category, "worldmap", "levelHover", L.WM_LEVEL_HOVER, L.WM_LEVEL_HOVER_TT)
 	self:Checkbox(category, "worldmap", "levelMap", L.WM_LEVEL_MAP, L.WM_LEVEL_MAP_TT)
 	self:CVarCheckbox(category, "mapFade", "MUNDI_CVAR_MAPFADE", L.WM_FADE, L.WM_FADE_TT)
@@ -220,24 +236,33 @@ function O:CreateActionsPanel()
 	divider:SetAtlas("Options_HorizontalDivider", true)
 	divider:SetPoint("TOP", 0, -50)
 
-	local y = -70
+	-- the rows scroll below the title (more rows than fit into the settings window)
+	local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+	scroll:SetPoint("TOPLEFT", 0, -60)
+	scroll:SetPoint("BOTTOMRIGHT", -28, 4)
+	local content = CreateFrame("Frame", nil, scroll)
+	content:SetSize(560, 10)
+	scroll:SetScrollChild(content)
+	panel:SetScript("OnSizeChanged", function(_, w) content:SetWidth(math.max(400, (w or 0) - 30)) end)
+
+	local y = -10
 	local function Section(text)
-		local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge")
+		local fs = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge")
 		fs:SetPoint("TOPLEFT", 7, y - 6)
 		fs:SetText(text)
 		y = y - 36
 	end
 	local function Row(label, buttonText, desc, onClick)
-		local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+		local fs = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 		fs:SetPoint("TOPLEFT", 37, y)
 		fs:SetText(label)
-		local button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+		local button = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
 		button:SetSize(200, 26)
-		button:SetPoint("TOPLEFT", panel, "TOPLEFT", 300, y + 6)
+		button:SetPoint("TOPLEFT", content, "TOPLEFT", 300, y + 6)
 		button:SetText(buttonText)
 		button:SetScript("OnClick", onClick)
 		if desc then
-			local d = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+			local d = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 			d:SetPoint("TOPLEFT", fs, "BOTTOMLEFT", 0, -6)
 			d:SetPoint("RIGHT", button, "LEFT", -12, 0)
 			d:SetJustifyH("LEFT")
@@ -256,8 +281,16 @@ function O:CreateActionsPanel()
 	Row(L.MANAGE, L.MANAGE_BTN, L.MANAGE_TT, function() ns.collector:ShowManager() end)
 	Row(L.SORT_RESET, L.SORT_RESET_BTN, L.SORT_RESET_TT, function() ns.collector:ResetOrder() end)
 
+	Section(L.SECTION_PRESETS)
+	for _, p in ipairs(ns.PRESETS) do
+		Row(p.label, L.APPLY_BTN, p.desc, function() ns.ApplyPreset(p.key) end)
+	end
+
 	Section(L.SECTION_DATA)
+	Row(ns.Kit.L.PROFILES, ns.Kit.L.MANAGE, ns.Kit.L.MANAGE_TT, function() ns.Kit.ShowManager() end)
+	Row(ns.Kit.L.SETUP, L.OPEN_BTN, ns.Kit.L.SETUP_TT, function() ns.Kit.ShowWelcome() end)
 	Row(L.RESET_ALL, L.RESET_ALL_BTN, L.RESET_ALL_TT, function() StaticPopup_Show("MUNDI_RESET") end)
+	content:SetHeight(-y + 20)
 	return panel
 end
 

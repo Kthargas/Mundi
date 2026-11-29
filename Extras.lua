@@ -113,11 +113,46 @@ function E:OnZoomChanged()
 	self.zoomTimer = C_Timer.NewTimer(delay, function()
 		self.zoomTimer = nil
 		if Minimap:GetZoom() > 0 then
+			-- the automatic zoom out is not your choice for this zone
+			self.ignoreZoomUntil = GetTime() + 0.5
 			Minimap:SetZoom(0)
 			if Minimap.ZoomOut then Minimap.ZoomOut:Disable() end
 			if Minimap.ZoomIn then Minimap.ZoomIn:Enable() end
 		end
 	end)
+end
+
+---------------------------------------------------------------------------
+-- Zoom per zone: the zoom you last used in a zone comes back when you return there (indoors and
+-- outdoors separately, the game has its own zoom levels for each).
+---------------------------------------------------------------------------
+
+local function ZoneKey()
+	local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+	if not map or ns.IsSecret(map) then return nil end
+	return map .. (IsIndoors() and "i" or "o")
+end
+
+-- Called on zone changes and zoom changes: a new place gets its saved zoom, a zoom change in the
+-- same place is saved.
+function E:CheckZoneZoom(zoomed)
+	if not ns.db.map.zoneZoom then return end
+	local key = ZoneKey()
+	if not key then return end
+	local zones = type(ns.db.zoneZoom) == "table" and ns.db.zoneZoom or {}
+	ns.db.zoneZoom = zones
+	if key ~= self.zoneKey then
+		self.zoneKey = key
+		local saved = zones[key]
+		if saved and saved ~= Minimap:GetZoom() and saved < Minimap:GetZoomLevels() then
+			self.ignoreZoomUntil = GetTime() + 0.5
+			Minimap:SetZoom(saved)
+			if Minimap.ZoomIn then Minimap.ZoomIn:SetEnabled(saved < Minimap:GetZoomLevels() - 1) end
+			if Minimap.ZoomOut then Minimap.ZoomOut:SetEnabled(saved > 0) end
+		end
+	elseif zoomed and GetTime() > (self.ignoreZoomUntil or 0) then
+		zones[key] = Minimap:GetZoom()
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -174,7 +209,8 @@ function E:CreateFader()
 end
 
 function E:UpdateFader()
-	if ns.db.map.headerFade then
+	-- ns.headerPreview: a page of the welcome window shows the header
+	if ns.db.map.headerFade and not ns.headerPreview then
 		self.fader:Show()
 	else
 		self.fader:Hide()
@@ -267,15 +303,22 @@ function E:Init()
 	f:RegisterEvent("PLAYER_DIFFICULTY_CHANGED")
 	f:RegisterEvent("PLAYER_REGEN_DISABLED")
 	f:RegisterEvent("PLAYER_REGEN_ENABLED")
+	f:RegisterEvent("ZONE_CHANGED_INDOORS")
+	f:RegisterEvent("ZONE_CHANGED")
 	f:SetScript("OnEvent", function(_, event, ...)
 		if event == "MINIMAP_UPDATE_ZOOM" then
+			E:CheckZoneZoom(true)
 			E:OnZoomChanged()
+		elseif event == "ZONE_CHANGED_INDOORS" or event == "ZONE_CHANGED" then
+			E:CheckZoneZoom(false)
 		elseif event == "PLAYER_REGEN_DISABLED" then
 			E:UpdateCombatAlpha(true)
 		elseif event == "PLAYER_REGEN_ENABLED" then
 			E:UpdateCombatAlpha(false)
 		else
 			E:UpdateInstanceInfo()
+			-- the map of the new zone is known a moment later
+			C_Timer.After(0.5, function() E:CheckZoneZoom(false) end)
 		end
 	end)
 

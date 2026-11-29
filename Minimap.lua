@@ -73,6 +73,8 @@ end
 -- The visible distance between map edge and the outside of the frame art.
 function M:GetBorderExtent()
 	local db = ns.db.map
+	-- round map: Blizzard's ring around it
+	if ns.IsRound() then return 6 end
 	local style = self:GetBorderStyle(db.border)
 	if not style.layout then return 2 end
 	return math.max(1, (style.pad or 0) * db.borderScale + db.borderOffset)
@@ -119,7 +121,11 @@ function M:ApplyBorder()
 	for _, name in ipairs(PIECES) do
 		if border[name] then border[name]:Hide() end
 	end
-	for _, t in ipairs(self.lines) do t:SetShown(not style.layout) end
+	for _, t in ipairs(self.lines) do t:SetShown(not style.layout and not ns.IsRound()) end
+	if ns.IsRound() then
+		border:Hide()
+		return
+	end
 
 	local layout = GetLayout(style)
 	if not layout then
@@ -160,6 +166,7 @@ end
 -- "Rotate minimap" does not work with a square map: the game turns the terrain as a square, so the
 -- corners stay empty. Mundi keeps north up and switches the Blizzard setting back off.
 function M:KeepNorthUp()
+	if ns.IsRound() then return end
 	if not (GetCVarBool and GetCVarBool("rotateMinimap")) then return end
 	SetCVar("rotateMinimap", "0")
 	if not self.rotateReported then
@@ -168,7 +175,59 @@ function M:KeepNorthUp()
 	end
 end
 
+-- Round map: Blizzard's own minimap (mask, ring, size, buttons); only the header is Mundi's.
+-- Where Blizzard had put things before Mundi moved them, so they can go back.
+local original = {}
+local function Remember(frame)
+	if not frame or original[frame] then return end
+	local points = {}
+	for i = 1, frame:GetNumPoints() do points[i] = { frame:GetPoint(i) } end
+	original[frame] = { points = points, w = frame:GetWidth(), h = frame:GetHeight() }
+end
+
+local function PutBack(frame, size)
+	local o = frame and original[frame]
+	if not o then return end
+	frame:ClearAllPoints()
+	for _, p in ipairs(o.points) do frame:SetPoint(unpack(p)) end
+	if size then frame:SetSize(o.w, o.h) end
+end
+
+function M:RememberBlizzard()
+	local container = MinimapCluster and MinimapCluster.MinimapContainer
+	Remember(Minimap)
+	Remember(container)
+	Remember(MinimapBackdrop)
+	Remember(Minimap.ZoomIn)
+	Remember(Minimap.ZoomOut)
+	Remember(Minimap.ZoomHitArea)
+	Remember(MinimapCluster and MinimapCluster.DielFrame)
+	Remember(MinimapBackdrop and MinimapBackdrop.ExternalEventURLButton)
+	Remember(_G.ExpansionLandingPageMinimapButton)
+end
+
+function M:ApplyRoundMask()
+	Minimap:SetMaskTexture(ns.ROUND_MASK)
+	if self.squared then
+		-- the rings around quest and archaeology areas come back
+		if Minimap.SetQuestBlobRingScalar then Minimap:SetQuestBlobRingScalar(1) end
+		if Minimap.SetArchBlobRingScalar then Minimap:SetArchBlobRingScalar(1) end
+		if Minimap.SetTaskBlobRingScalar then Minimap:SetTaskBlobRingScalar(1) end
+		if Minimap.SetQuestBlobRingAlpha then Minimap:SetQuestBlobRingAlpha(1) end
+		if Minimap.SetArchBlobRingAlpha then Minimap:SetArchBlobRingAlpha(1) end
+		if Minimap.SetTaskBlobRingAlpha then Minimap:SetTaskBlobRingAlpha(1) end
+		self.squared = nil
+	end
+	if MinimapCompassTexture then MinimapCompassTexture:Show() end
+	local hybrid = _G.HybridMinimap
+	if hybrid and hybrid.CircleMask then
+		hybrid.CircleMask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+	end
+end
+
 function M:ApplyMask()
+	if ns.IsRound() then return self:ApplyRoundMask() end
+	self.squared = true
 	self:KeepNorthUp()
 	Minimap:SetMaskTexture(ns.SQUARE_MASK)
 	-- The quest and archaeology areas are drawn with a round ring by default.
@@ -185,6 +244,7 @@ function M:ApplyMask()
 end
 
 function M:ApplyHybridMask()
+	if ns.IsRound() then return end
 	local hybrid = _G.HybridMinimap
 	if not hybrid or not hybrid.CircleMask then return end
 	hybrid.CircleMask:SetTexture(ns.SQUARE_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
@@ -194,6 +254,16 @@ end
 
 function M:ApplySize()
 	local db = ns.db.map
+	if ns.IsRound() then
+		local o = original[Minimap]
+		local changed = o and math.abs(Minimap:GetWidth() - o.w) > 0.5
+		if o then Minimap:SetSize(o.w, o.h) end
+		if original[MinimapBackdrop] then MinimapBackdrop:SetSize(original[MinimapBackdrop].w, original[MinimapBackdrop].h) end
+		local container = MinimapCluster and MinimapCluster.MinimapContainer
+		if container and original[container] then container:SetSize(original[container].w, original[container].h) end
+		if changed then C_Timer.After(0, RefreshMinimapRender) end
+		return
+	end
 	local size = db.size
 	local sizeChanged = math.abs(Minimap:GetWidth() - size) > 0.5
 
@@ -220,16 +290,22 @@ function M:ApplyZoomButtons()
 	if not (zoomIn and zoomOut) then return end
 	local level = (self.border and self.border:GetFrameLevel() or Minimap:GetFrameLevel()) + 3
 
-	zoomOut:ClearAllPoints()
-	zoomOut:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", -5, 6)
-	zoomOut:SetFrameLevel(level)
-	zoomIn:ClearAllPoints()
-	zoomIn:SetPoint("BOTTOM", zoomOut, "TOP", 0, 3)
-	zoomIn:SetFrameLevel(level)
-	if hit then
-		hit:ClearAllPoints()
-		hit:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", 0, 0)
-		hit:SetSize(30, 42)
+	if ns.IsRound() then
+		PutBack(zoomIn)
+		PutBack(zoomOut)
+		PutBack(hit, true)
+	else
+		zoomOut:ClearAllPoints()
+		zoomOut:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", -5, 6)
+		zoomOut:SetFrameLevel(level)
+		zoomIn:ClearAllPoints()
+		zoomIn:SetPoint("BOTTOM", zoomOut, "TOP", 0, 3)
+		zoomIn:SetFrameLevel(level)
+		if hit then
+			hit:ClearAllPoints()
+			hit:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", 0, 0)
+			hit:SetSize(30, 42)
+		end
 	end
 
 	local mode = ns.db.map.zoomButtons
@@ -276,9 +352,62 @@ local ICON_INSET = 4           -- icon size = field size minus this on each side
 local TEXT_PAD = 8             -- space between a field (or the bar end) and the text
 local TEXT_GAP = 10            -- space between two text fields
 
-M.DOCKABLE = { "tracking", "calendar", "diel", "compartment", "collector" }
+M.DOCKABLE = { "tracking", "calendar", "diel", "compartment", "collector",
+	"bags", "character", "friends", "guild", "achievements", "options" }
+
+-- Mundi's own buttons for the fields: they only exist in a field (no look and no place of their own).
+-- None of them is a secure action; they only open windows, and not in combat.
+local BUTTONS = {
+	bags = { icon = "Interface\\Icons\\INV_Misc_Bag_08", title = L.EL_BAGS,
+		click = function() if ToggleAllBags then ToggleAllBags() end end },
+	character = { icon = "Interface\\Icons\\INV_Chest_Chain_04", title = L.EL_CHARACTER, combat = true,
+		click = function() if ToggleCharacter then ToggleCharacter("PaperDollFrame") end end },
+	friends = { icon = "Interface\\Icons\\INV_Letter_17", title = L.EL_FRIENDS, combat = true,
+		click = function() if ToggleFriendsFrame then ToggleFriendsFrame(1) end end },
+	guild = { icon = "Interface\\Icons\\INV_Shirt_GuildTabard_01", title = L.EL_GUILD, combat = true,
+		click = function() if ToggleGuildFrame then ToggleGuildFrame() end end },
+	achievements = { icon = "Interface\\Icons\\Achievement_Quests_Completed_08", title = L.EL_ACHIEVEMENTS, combat = true,
+		click = function() if ToggleAchievementFrame then ToggleAchievementFrame() end end },
+	options = { icon = "Interface\\Icons\\INV_Misc_Wrench_01", title = L.EL_OPTIONS, hint = L.TT_OPTIONS_RIGHT,
+		click = function(button)
+			if button == "RightButton" and ns.layout then ns.layout:Toggle() else ns.OpenOptions() end
+		end },
+}
+M.BUTTONS = BUTTONS
+local own = {}
+
+local function OwnButton(key)
+	local spec = BUTTONS[key]
+	if not spec then return nil end
+	if own[key] then return own[key] end
+	local b = CreateFrame("Button", "MundiField" .. key:gsub("^%l", string.upper), Minimap)
+	b:SetSize(20, 20)
+	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	b:SetScript("OnClick", function(_, button)
+		if spec.combat and InCombatLockdown() then
+			ns.Print(L.NOT_IN_COMBAT)
+			return
+		end
+		spec.click(button)
+	end)
+	b:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+		GameTooltip_SetTitle(GameTooltip, spec.title)
+		if spec.hint then GameTooltip:AddLine(spec.hint, 0.5, 0.85, 1) end
+		GameTooltip:Show()
+		M:SetFieldGlow(key, true)
+	end)
+	b:SetScript("OnLeave", function()
+		GameTooltip:Hide()
+		M:SetFieldGlow(key, false)
+	end)
+	b:Hide()
+	own[key] = b
+	return b
+end
 
 local function DockFrame(key)
+	if BUTTONS[key] then return OwnButton(key) end
 	local cluster = MinimapCluster
 	if key == "tracking" then return cluster and cluster.Tracking end
 	if key == "calendar" then return _G.GameTimeFrame end
@@ -307,6 +436,7 @@ local function IsActive(key, frame)
 	if key == "diel" then return ns.db.map.showDiel end
 	if key == "collector" then return ns.db.collector.enabled end
 	if key == "compartment" and ns.db.map.hideCompartment then return false end
+	if BUTTONS[key] then return true end
 	return frame:IsShown()
 end
 
@@ -360,6 +490,10 @@ local ICONS = {
 		return { file = icon and icon.texture, coords = { 0.08, 0.92, 0.08, 0.92 }, round = true, inset = 1 }
 	end,
 }
+
+for key, spec in pairs(BUTTONS) do
+	ICONS[key] = function() return { file = spec.icon, coords = { 0.08, 0.92, 0.08, 0.92 }, round = true, inset = 1 } end
+end
 
 local function SetIcon(texture, spec)
 	texture:SetTexCoord(0, 1, 0, 1)
@@ -521,6 +655,11 @@ function M:PlaceField(zone, side, size)
 			local h = frame:GetHeight()
 			if h and h > 0 then frame:SetScale(size / h) end
 		end
+		if BUTTONS[key] then
+			frame:SetParent(field)
+			frame:SetSize(size, size)
+			frame:Show()
+		end
 		frame:ClearAllPoints()
 		frame:SetPoint("CENTER", field, "CENTER", 0, 0)
 		frame:SetFrameLevel(field:GetFrameLevel() + 3)
@@ -536,7 +675,9 @@ function M:PlaceFree(zone)
 	for _, key in ipairs(self.DOCKABLE) do
 		local frame = DockFrame(key)
 		local docked = self:IsDocked(key)
-		if frame and not docked and self.wasDocked[key] then
+		if frame and not docked and BUTTONS[key] then
+			frame:Hide()
+		elseif frame and not docked and self.wasDocked[key] then
 			ShowArt(key, frame)
 			if key == "collector" then
 				SetCollectorParent(frame, Minimap)
@@ -643,8 +784,118 @@ M.INFO = {
 		end
 		return Colored(-free, -10, -3, L.INFO_BAGS_VALUE:format(free))
 	end },
+	{ key = "XP", label = L.INFO_XP, get = function()
+		local cur, max = UnitXP("player"), UnitXPMax("player")
+		if ns.IsSecret(cur) or ns.IsSecret(max) or not max or max <= 0 or ns.MaxLevel() then
+			return L.INFO_LEVEL_VALUE:format(UnitLevel("player") or 0)
+		end
+		local text = L.INFO_XP_VALUE:format(math.floor(cur / max * 100))
+		local rested = GetXPExhaustion and GetXPExhaustion()
+		if rested and not ns.IsSecret(rested) and rested > 0 then
+			text = text .. (" |cff4da6ff+%d%%|r"):format(math.floor(rested / max * 100 + 0.5))
+		end
+		return text
+	end },
+	-- Hearthstone: where it takes you, or the time until it is ready again
+	{ key = "HEARTH", label = L.INFO_HEARTH, get = function()
+		local left = ns.HearthCooldown()
+		if left and left > 0 then return L.INFO_HEARTH_CD:format(SecondsToClock and SecondsToClock(left) or math.ceil(left)) end
+		return GetBindLocation and GetBindLocation() or "--"
+	end },
+	-- Dungeon finder / raid finder / battleground queue: time waited
+	{ key = "QUEUE", label = L.INFO_QUEUE, get = function()
+		local q = ns.QueueInfo()
+		if not q then return L.INFO_QUEUE_NONE end
+		if q.ready then return "|cff40ff40" .. L.INFO_QUEUE_READY .. "|r" end
+		return L.INFO_QUEUE_VALUE:format(SecondsToClock and SecondsToClock(q.waited) or math.floor(q.waited))
+	end },
+	{ key = "GUILD", label = L.INFO_GUILD, get = function()
+		if not IsInGuild() then return L.INFO_GUILD_NONE end
+		local _, online = GetNumGuildMembers()
+		return L.INFO_GUILD_VALUE:format(online or 0)
+	end },
+	{ key = "FRIENDS", label = L.INFO_FRIENDS, get = function()
+		return L.INFO_FRIENDS_VALUE:format(#ns.OnlineFriends())
+	end },
+	{ key = "ITEMLEVEL", label = L.INFO_ITEMLEVEL, get = function()
+		local _, equipped = GetAverageItemLevel()
+		if not equipped or ns.IsSecret(equipped) then return "--" end
+		return L.INFO_ITEMLEVEL_VALUE:format(math.floor(equipped))
+	end },
+	{ key = "SPEED", label = L.INFO_SPEED, get = function()
+		local speed = GetUnitSpeed("player")
+		if not speed or ns.IsSecret(speed) then return "--" end
+		return L.INFO_SPEED_VALUE:format(math.floor(speed / (BASE_MOVEMENT_SPEED or 7) * 100 + 0.5))
+	end },
 	{ key = "NONE", label = L.INFO_NONE },
 }
+
+-- Seconds until the hearthstone is ready, 0 when it is ready, nil without one.
+local HEARTHSTONE = 6948
+function ns.HearthCooldown()
+	local getCD = C_Container and C_Container.GetItemCooldown or GetItemCooldown
+	if not getCD then return nil end
+	local start, duration = getCD(HEARTHSTONE)
+	if not start or ns.IsSecret(start) or ns.IsSecret(duration) then return nil end
+	if start > 0 and duration > 1.5 then return math.max(0, start + duration - GetTime()) end
+	return 0
+end
+
+-- The first queue you are in: { name, waited, average, ready }
+function ns.QueueInfo()
+	if GetLFGMode and LE_LFG_CATEGORY_LFD then
+		for _, category in ipairs({ LE_LFG_CATEGORY_LFD, LE_LFG_CATEGORY_RF, LE_LFG_CATEGORY_LFR, LE_LFG_CATEGORY_SCENARIO }) do
+			local mode = category and GetLFGMode(category)
+			if mode == "queued" or mode == "proposal" then
+				local stats = { GetLFGQueueStats(category) }
+				local queued = stats[17]
+				return { name = stats[11], waited = queued and GetTime() - queued or 0, average = stats[12],
+					ready = mode == "proposal", tank = stats[3], healer = stats[4], dps = stats[5] }
+			end
+		end
+	end
+	if GetMaxBattlefieldID and GetBattlefieldStatus then
+		for i = 1, GetMaxBattlefieldID() do
+			local status, name = GetBattlefieldStatus(i)
+			if status == "queued" or status == "confirm" then
+				local waited = GetBattlefieldTimeWaited and (GetBattlefieldTimeWaited(i) or 0) / 1000 or 0
+				local average = GetBattlefieldEstimatedWaitTime and (GetBattlefieldEstimatedWaitTime(i) or 0) / 1000
+				return { name = name, waited = waited, average = average, ready = status == "confirm" }
+			end
+		end
+	end
+	return nil
+end
+
+-- Friends online: { { name, note, battleNet } }
+function ns.OnlineFriends()
+	local list = {}
+	if C_FriendList and C_FriendList.GetNumFriends then
+		for i = 1, C_FriendList.GetNumFriends() do
+			local info = C_FriendList.GetFriendInfoByIndex(i)
+			if info and info.connected then list[#list + 1] = { name = info.name, note = info.area or "" } end
+		end
+	end
+	if BNGetNumFriends and C_BattleNet and C_BattleNet.GetFriendAccountInfo then
+		local _, online = BNGetNumFriends()
+		for i = 1, online or 0 do
+			local info = C_BattleNet.GetFriendAccountInfo(i)
+			local game = info and info.gameAccountInfo
+			if info and game and game.isOnline then
+				list[#list + 1] = { name = info.accountName or "", note = game.characterName or game.clientProgram or "", battleNet = true }
+			end
+		end
+	end
+	return list
+end
+
+-- No experience left to gain (highest level or experience switched off)
+function ns.MaxLevel()
+	if IsXPUserDisabled and IsXPUserDisabled() then return true end
+	local maxLevel = GetMaxLevelForPlayerExpansion and GetMaxLevelForPlayerExpansion()
+		or (GetMaxPlayerLevel and GetMaxPlayerLevel()) or MAX_PLAYER_LEVEL
+	return maxLevel and UnitLevel("player") >= maxLevel or false
+end
 -- Tooltips and clicks of the text fields, in the style of Blizzard's own micro menu tooltips.
 local GOLD = NORMAL_FONT_COLOR or { r = 1, g = 0.82, b = 0 }
 local WHITE = HIGHLIGHT_FONT_COLOR or { r = 1, g = 1, b = 1 }
@@ -702,22 +953,115 @@ local function Times(tt)
 	Hint(tt, L.TT_CLICK_CALENDAR)
 end
 
+local function Line(tt, left, right)
+	tt:AddDoubleLine(left, right, GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
+end
+
 local EXTRA = {
+	HEARTH = {
+		tip = function(tt)
+			Line(tt, L.TT_HEARTH_TO, GetBindLocation and GetBindLocation() or "--")
+			local left = ns.HearthCooldown()
+			if left and left > 0 then
+				Line(tt, L.TT_HEARTH_READY_IN, SecondsToTime and SecondsToTime(left) or tostring(math.ceil(left)))
+			elseif left then
+				Line(tt, L.TT_HEARTH_STATE, L.TT_HEARTH_READY)
+			end
+		end,
+	},
+	QUEUE = {
+		tip = function(tt)
+			local q = ns.QueueInfo()
+			if not q then
+				tt:AddLine(L.INFO_QUEUE_NONE, WHITE.r, WHITE.g, WHITE.b)
+				return
+			end
+			if q.name and q.name ~= "" then tt:AddLine(q.name, WHITE.r, WHITE.g, WHITE.b) end
+			Line(tt, L.TT_QUEUE_WAITED, SecondsToTime and SecondsToTime(q.waited) or tostring(math.floor(q.waited)))
+			if q.average and q.average > 0 then
+				Line(tt, L.TT_QUEUE_AVERAGE, SecondsToTime and SecondsToTime(q.average) or tostring(math.floor(q.average)))
+			end
+			if q.tank and (q.tank + (q.healer or 0) + (q.dps or 0)) > 0 then
+				Line(tt, L.TT_QUEUE_NEEDS, ("%d / %d / %d"):format(q.tank, q.healer or 0, q.dps or 0))
+			end
+		end,
+	},
+	GUILD = {
+		tip = function(tt)
+			if not IsInGuild() then
+				tt:AddLine(L.INFO_GUILD_NONE, WHITE.r, WHITE.g, WHITE.b)
+				return
+			end
+			if C_GuildInfo and C_GuildInfo.GuildRoster then C_GuildInfo.GuildRoster() end
+			local total, online = GetNumGuildMembers()
+			local shown = 0
+			for i = 1, total or 0 do
+				local name, _, _, level, _, zone, _, _, isOnline, _, class = GetGuildRosterInfo(i)
+				if isOnline and shown < 20 then
+					shown = shown + 1
+					local color = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class] or WHITE
+					tt:AddDoubleLine(("%s (%d)"):format(Ambiguate and Ambiguate(name, "guild") or name, level or 0), zone or "",
+						color.r, color.g, color.b, 0.7, 0.7, 0.7)
+				end
+			end
+			if (online or 0) > shown then tt:AddLine(L.TT_MORE:format(online - shown), 0.6, 0.6, 0.6) end
+			Hint(tt, L.TT_CLICK_GUILD)
+		end,
+		click = function()
+			if InCombatLockdown() then return end
+			if ToggleGuildFrame then ToggleGuildFrame() end
+		end,
+	},
+	FRIENDS = {
+		tip = function(tt)
+			local list = ns.OnlineFriends()
+			if #list == 0 then tt:AddLine(L.TT_NO_FRIENDS, 0.6, 0.6, 0.6) end
+			for i = 1, math.min(20, #list) do
+				local f = list[i]
+				tt:AddDoubleLine(f.name, f.note, f.battleNet and 0.51 or 1, f.battleNet and 0.77 or 1, 1, 0.7, 0.7, 0.7)
+			end
+			Hint(tt, L.TT_CLICK_FRIENDS)
+		end,
+		click = function()
+			if InCombatLockdown() then return end
+			if ToggleFriendsFrame then ToggleFriendsFrame(1) end
+		end,
+	},
+	ITEMLEVEL = {
+		tip = function(tt)
+			local overall, equipped = GetAverageItemLevel()
+			if overall and not ns.IsSecret(overall) then
+				Line(tt, L.TT_ILVL_EQUIPPED, ("%.1f"):format(equipped or 0))
+				Line(tt, L.TT_ILVL_BEST, ("%.1f"):format(overall))
+			end
+			Hint(tt, L.TT_CLICK_CHARACTER)
+		end,
+		click = function()
+			if InCombatLockdown() then return end
+			if ToggleCharacter then ToggleCharacter("PaperDollFrame") end
+		end,
+	},
 	LOCALTIME = { tip = Times, click = function() if ToggleCalendar then ToggleCalendar() end end },
 	SERVERTIME = { tip = Times, click = function() if ToggleCalendar then ToggleCalendar() end end },
 	MONEY = {
 		tip = function(tt)
-			local chars = ns.root and ns.root.gold or {}
+			-- With Sundry's bank view on, its list is used (it also knows the warband bank), so both addons
+			-- show the same gold.
+			local sundry = ns.SundryGold()
 			local list, total = {}, 0
-			for key, c in pairs(chars) do
-				list[#list + 1] = { key = key, money = c.money or 0, class = c.class }
-				total = total + (c.money or 0)
+			if sundry then
+				list, total = sundry.rows, sundry.total
+			else
+				for key, c in pairs(ns.root and ns.root.gold or {}) do
+					local color = c.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[c.class] or WHITE
+					local name = key:gsub("%-.*$", "")
+					list[#list + 1] = { ("|cff%02x%02x%02x%s|r"):format(color.r * 255, color.g * 255, color.b * 255, name), c.money or 0 }
+					total = total + (c.money or 0)
+				end
+				table.sort(list, function(a, b) return a[2] > b[2] end)
 			end
-			table.sort(list, function(a, b) return a.money > b.money end)
 			for _, c in ipairs(list) do
-				local color = c.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[c.class] or WHITE
-				local name = c.key:gsub("%-.*$", "")
-				tt:AddDoubleLine(name, Money(c.money), color.r, color.g, color.b, WHITE.r, WHITE.g, WHITE.b)
+				tt:AddDoubleLine(c[1], Money(c[2]), WHITE.r, WHITE.g, WHITE.b, WHITE.r, WHITE.g, WHITE.b)
 			end
 			if #list > 1 then
 				tt:AddDoubleLine(L.TT_TOTAL, Money(total), GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
@@ -730,6 +1074,28 @@ local EXTRA = {
 			Hint(tt, L.TT_CLICK_BAGS)
 		end,
 		click = OpenBags,
+	},
+	XP = {
+		tip = function(tt)
+			local level = UnitLevel("player") or 0
+			tt:AddDoubleLine(LEVEL or "Level", tostring(level), GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
+			local cur, max = UnitXP("player"), UnitXPMax("player")
+			if ns.MaxLevel() or ns.IsSecret(cur) or ns.IsSecret(max) or not max or max <= 0 then return end
+			local function N(v) return BreakUpLargeNumbers and BreakUpLargeNumbers(v) or tostring(v) end
+			tt:AddDoubleLine(L.TT_XP_NOW, ("%s / %s"):format(N(cur), N(max)), GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
+			tt:AddDoubleLine(L.TT_XP_LEFT, N(max - cur), GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
+			local rested = GetXPExhaustion and GetXPExhaustion()
+			if rested and not ns.IsSecret(rested) and rested > 0 then
+				tt:AddDoubleLine(L.TT_XP_RESTED, ("%s (%d%%)"):format(N(rested), math.floor(rested / max * 100 + 0.5)),
+					GOLD.r, GOLD.g, GOLD.b, 0.3, 0.65, 1)
+			end
+			-- experience per hour in this session
+			local gained = ns.SessionXP and ns.SessionXP() or 0
+			local secs = GetTime() - (ns.sessionStart or GetTime())
+			if gained > 0 and secs > 60 then
+				tt:AddDoubleLine(L.TT_XP_HOUR, N(math.floor(gained / secs * 3600)), GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
+			end
+		end,
 	},
 	PING = { tip = Performance },
 	FPS = { tip = Performance },
@@ -930,6 +1296,7 @@ function M:UpdateInfoTicker()
 		self.infoTicker:RegisterEvent("PLAYER_MONEY")
 		self.infoTicker:RegisterEvent("BAG_UPDATE_DELAYED")
 		self.infoTicker:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
+		self.infoTicker:RegisterEvent("PLAYER_XP_UPDATE")
 	else
 		self.infoTicker:UnregisterAllEvents()
 	end
@@ -943,7 +1310,7 @@ function M:ApplyHeaderSlots(zone, extent, scale)
 	self:HookFieldArt()
 	local width
 	if db.headerFull then
-		width = math.max(HEADER_WIDTH, (db.size + extent * 2) * scale / zoneScale)
+		width = math.max(HEADER_WIDTH, (Minimap:GetWidth() + extent * 2) * scale / zoneScale)
 	else
 		local function Used(side)
 			local key = self:GetField(side)
@@ -1079,6 +1446,10 @@ function M:ApplyDiel()
 	-- In a header field the field shows the sun or moon; Blizzard's frame (with its ring) stays hidden.
 	if self:IsDocked("diel") then return end
 	diel:SetAlpha(1)
+	if ns.IsRound() then
+		PutBack(diel)
+		return
+	end
 	diel:ClearAllPoints()
 	-- The day/night frame is counter-scaled by Blizzard, so offsets are in its own units.
 	local w, h = diel:GetSize()
@@ -1088,6 +1459,11 @@ end
 
 function M:ApplyBackdropButtons()
 	local event = MinimapBackdrop and MinimapBackdrop.ExternalEventURLButton
+	if ns.IsRound() then
+		PutBack(event)
+		PutBack(_G.ExpansionLandingPageMinimapButton)
+		return
+	end
 	if event then
 		event:ClearAllPoints()
 		event:SetPoint("CENTER", Minimap, "BOTTOMLEFT", 16, 16)
@@ -1111,7 +1487,7 @@ function M:ApplyClusterSize()
 	local scale = container:GetScale()
 	if not scale or scale <= 0 then scale = 1 end
 	local extent = self:GetBorderExtent()
-	local mapOuter = (db.size + extent * 2) * scale
+	local mapOuter = (Minimap:GetWidth() + extent * 2) * scale
 	local zoneScale = zone:GetScale() or 1
 	local width = math.max(mapOuter, (zone:GetWidth() + 4) * zoneScale)
 	local height = zone:GetHeight() * zoneScale + (db.headerGap or 0) + mapOuter
@@ -1228,6 +1604,7 @@ end
 
 function M:Init()
 	if not (Minimap and MinimapCluster) then return end
+	self:RememberBlizzard()
 	self:CreateBorder()
 	self:HookBlizzard()
 	self:WatchHeaderButtons()
@@ -1236,5 +1613,5 @@ end
 
 -- Other addons (LibDBIcon and friends) ask this to place their buttons on the edge.
 function GetMinimapShape()
-	return "SQUARE"
+	return ns.IsRound() and "ROUND" or "SQUARE"
 end
