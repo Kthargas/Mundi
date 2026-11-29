@@ -136,27 +136,84 @@ function ns.CharKey()
 	return (UnitName("player") or "?") .. "-" .. (GetRealmName() or "?")
 end
 
--- Switch this character between the shared settings and its own copy of them. Needs a reload.
-function ns.SetOwnProfile(own)
-	if (ns.char.own and true or false) == own then return end
-	ns.char.own = own or nil
-	local key = ns.CharKey()
-	if own and type(ns.root.profiles[key]) ~= "table" then
-		ns.root.profiles[key] = CopyTable(ns.root.profiles[ns.SHARED])
+-- Settings saved by older versions, brought up to date (at login and when a profile becomes active).
+local function Migrate(db)
+	CopyDefaults(ns.DEFAULTS, db)
+	-- 1.0.6: the click actions are back (the blocked popup came from the ping listener). Versions
+	-- 1.0.1 to 1.0.5 had reset right click to the ping; give it the tracking menu again once.
+	if not db.map.clicksRestored then
+		if db.map.rightClick == "PING" then db.map.rightClick = "TRACKING" end
+		db.map.clicksRestored = true
 	end
-	StaticPopup_Show("MUNDI_RELOAD_PROFILE")
+	-- 1.3.1: switching to cave maps uses Blizzard's SetMapID from addon code, which taints the map
+	-- (map pin sharing got blocked). It is opt-in now; turn it off once for existing settings.
+	-- 1.4.1: opening the world map from addon code tainted it (blocked map pins in combat).
+	for _, field in ipairs({ "rightClick", "middleClick" }) do
+		if db.map[field] == "WORLDMAP" then db.map[field] = "NONE" end
+	end
+	-- 1.8.0: the header has fixed fields for tracking and calendar. They go back into the header once,
+	-- also when 1.7.0 left them where the layout editor had put them.
+	if not db.header.fields then
+		local header, layout = db.header, db.layout
+		header.dock, header.order, header.buttonBg, header.migrated = nil, nil, nil, nil
+		for _, key in ipairs({ "tracking", "calendar" }) do
+			layout.positions[key], layout.scales[key], layout.layers[key] = nil, nil, nil
+		end
+		header.fields = true
+	end
+	-- 1.8.3: the collector window is always a list; the grid settings are gone.
+	-- 1.9.0: the north marker is gone (the square map always keeps north up).
+	db.collector.layout, db.collector.columns, db.map.compass = nil, nil, nil
+	if not db.worldmap.cavesOptIn then
+		db.worldmap.caves = false
+		db.worldmap.cavesOptIn = true
+	end
+	-- 1.1.0 had a resource alert; Blizzard closed the minimap to addons, so it is gone again.
+	db.alert = nil
+	return db
 end
 
-StaticPopupDialogs["MUNDI_RELOAD_PROFILE"] = {
-	text = L.RELOAD_PROFILE,
-	button1 = L.WM_RELOAD_NOW,
-	button2 = L.WM_RELOAD_LATER,
-	OnAccept = function() ReloadUI() end,
-	timeout = 0,
-	whileDead = true,
-	hideOnEscape = true,
-	preferredIndex = 3,
-}
+-- Make another profile the live settings at once (no reload). Elements the layout editor moved go back
+-- first; the editor changes the old profile while doing so, so its layout is kept aside and put back.
+function ns.ActivateProfile(name)
+	if InCombatLockdown() then return end
+	local old = ns.db
+	if ns.layout and old and old.layout then
+		local keep = CopyTable(old.layout)
+		local ok, err = pcall(ns.layout.ResetAll, ns.layout)
+		if not ok then geterrorhandler()(err) end
+		old.layout = keep
+	end
+	ns.db = Migrate(ns.root.profiles[name])
+	ns:ApplyAll()
+	if ns.options and ns.options.Refresh then ns.options:Refresh() end
+end
+
+-- Sundry's gold list (bank view on): { rows = { { colored name, copper }, ... }, total }.
+function ns.SundryGold()
+	local sundry = _G.Sundry
+	local inv = type(sundry) == "table" and sundry.modules and sundry.modules.inventory
+	if not (inv and inv.GoldRows and sundry.IsEnabled and sundry:IsEnabled("bags")) then return nil end
+	local ok, rows, total = pcall(inv.GoldRows, inv)
+	if not ok or type(rows) ~= "table" or #rows == 0 then return nil end
+	return { rows = rows, total = total or 0 }
+end
+
+-- Experience gained in this session (for the experience per hour in the tooltip of the XP field).
+local xpSeen, xpGained = nil, 0
+function ns.TrackXP()
+	local cur, max = UnitXP("player"), UnitXPMax("player")
+	if ns.IsSecret(cur) or ns.IsSecret(max) then return end
+	if xpSeen then
+		if cur >= xpSeen.cur then
+			xpGained = xpGained + (cur - xpSeen.cur)
+		else
+			xpGained = xpGained + (xpSeen.max - xpSeen.cur) + cur   -- level up
+		end
+	end
+	xpSeen = { cur = cur, max = max }
+end
+function ns.SessionXP() return xpGained end
 
 -- Gold of every character, for the tooltip of the gold field.
 function ns.SaveGold()
@@ -180,6 +237,7 @@ events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("PLAYER_MONEY")
+events:RegisterEvent("PLAYER_XP_UPDATE")
 events:SetScript("OnEvent", function(self, event, arg1)
 	if event == "ADDON_LOADED" and arg1 == ADDON then
 		-- 2.0.0: SquareMap is now Mundi. Settings saved under the old name are taken over once
@@ -189,6 +247,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
 			ns.migrated = true
 		end
 		SquareMapDB = nil
+		local fresh = MundiDB == nil
 		MundiDB = MundiDB or {}
 		local root = MundiDB
 		-- Settings live in profiles: one shared by all characters, and one per character that wants its own.
@@ -203,49 +262,31 @@ events:SetScript("OnEvent", function(self, event, arg1)
 		local charKey = ns.CharKey()
 		local char = root.chars[charKey] or {}
 		root.chars[charKey] = char
-		local name = char.own and charKey or ns.SHARED
-		if type(root.profiles[name]) ~= "table" then root.profiles[name] = CopyTable(root.profiles[ns.SHARED]) end
+		-- 2.0: profiles have names; "own settings for this character" becomes a profile named after it.
+		if char.own and type(root.profiles[charKey]) ~= "table" then
+			root.profiles[charKey] = CopyTable(root.profiles[ns.SHARED])
+		end
+		local name = ns.Kit.ProfileFor(root, char, charKey, ns.SHARED)
 		ns.root, ns.char = root, char
-		ns.db = CopyDefaults(ns.DEFAULTS, root.profiles[name])
-		-- 1.0.6: the click actions are back (the blocked popup came from the ping listener). Versions
-		-- 1.0.1 to 1.0.5 had reset right click to the ping; give it the tracking menu again once.
-		if not ns.db.map.clicksRestored then
-			if ns.db.map.rightClick == "PING" then ns.db.map.rightClick = "TRACKING" end
-			ns.db.map.clicksRestored = true
-		end
-		-- 1.3.1: switching to cave maps uses Blizzard's SetMapID from addon code, which taints the map
-		-- (map pin sharing got blocked). It is opt-in now; turn it off once for existing settings.
-		-- 1.4.1: opening the world map from addon code tainted it (blocked map pins in combat).
-		for _, field in ipairs({ "rightClick", "middleClick" }) do
-			if ns.db.map[field] == "WORLDMAP" then ns.db.map[field] = "NONE" end
-		end
-		-- 1.8.0: the header has fixed fields for tracking and calendar. They go back into the header once,
-		-- also when 1.7.0 left them where the layout editor had put them.
-		if not ns.db.header.fields then
-			local header, layout = ns.db.header, ns.db.layout
-			header.dock, header.order, header.buttonBg, header.migrated = nil, nil, nil, nil
-			for _, key in ipairs({ "tracking", "calendar" }) do
-				layout.positions[key], layout.scales[key], layout.layers[key] = nil, nil, nil
-			end
-			header.fields = true
-		end
-		-- 1.8.3: the collector window is always a list; the grid settings are gone.
-		-- 1.9.0: the north marker is gone (the square map always keeps north up).
-		ns.db.collector.layout, ns.db.collector.columns, ns.db.map.compass = nil, nil, nil
-		if not ns.db.worldmap.cavesOptIn then
-			ns.db.worldmap.caves = false
-			ns.db.worldmap.cavesOptIn = true
-		end
-		-- 1.1.0 had a resource alert; Blizzard closed the minimap to addons, so it is gone again.
-		ns.db.alert = nil
+		ns.db = Migrate(root.profiles[name])
+		ns.Kit.Setup({
+			title = L.TITLE, icon = ns.ICON, root = root, char = char, charKey = charKey, shared = ns.SHARED,
+			version = ns.version, fresh = fresh, news = L.NEWS, welcome = ns.WelcomePages,
+			conflicts = ns.CONFLICTS, activate = ns.ActivateProfile,
+		})
 		if ns.options and ns.options.Register then
 			local ok, err = pcall(ns.options.Register, ns.options)
 			if not ok then geterrorhandler()(err) end
 		end
 	elseif event == "PLAYER_MONEY" then
 		ns.SaveGold()
+	elseif event == "PLAYER_XP_UPDATE" then
+		ns.TrackXP()
 	elseif event == "PLAYER_LOGIN" then
+		ns.Kit.CheckConflicts(ns.db)
 		ns.sessionMoney = GetMoney()
+		ns.sessionStart = GetTime()
+		ns.TrackXP()
 		ns.SaveGold()
 		for _, mod in ipairs(ns.modules) do
 			if mod.Init then
@@ -262,6 +303,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
 			end
 		end
 		if ns.migrated then ns.Print(L.MIGRATED) end
+		ns.Kit.Start()
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		for key, fn in pairs(afterCombat) do
 			afterCombat[key] = nil
@@ -279,6 +321,8 @@ local COMMANDS = {
 	{ "layout", L.CMD_LAYOUT },
 	{ "scan", L.CMD_SCAN },
 	{ "add <Frame>", L.CMD_ADD },
+	{ "profiles", L.CMD_PROFILES },
+	{ "setup", L.CMD_SETUP },
 	{ "reset", L.CMD_RESET },
 }
 
@@ -306,6 +350,12 @@ SlashCmdList.MUNDI = function(msg)
 		ns.Print(L.COLLECTED:format(ns.collector and ns.collector:Count() or 0))
 	elseif cmd == "add" and rest ~= "" then
 		if ns.collector then ns.collector:AddManual(rest) end
+	elseif cmd == "profiles" or cmd == "profile" then
+		ns.Kit.ShowManager()
+	elseif cmd == "setup" or cmd == "welcome" then
+		ns.Kit.ShowWelcome()
+	elseif cmd == "news" then
+		ns.Kit.ShowNews()
 	elseif cmd == "reset" then
 		StaticPopup_Show("MUNDI_RESET")
 	else

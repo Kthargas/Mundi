@@ -143,11 +143,8 @@ function O:BuildMap(category, layout)
 	self:Dropdown(category, "map", "middleClick", L.MIDDLE_CLICK, nil, actions)
 
 	Header(layout, L.SECTION_PROFILE)
-	local own = Settings.RegisterProxySetting(category, "MUNDI_CHAR_OWN", Settings.VarType.Boolean, L.OWN_PROFILE, false,
-		function() return ns.char.own and true or false end,
-		function(value) ns.SetOwnProfile(value) end)
-	self.settings[#self.settings + 1] = own
-	Settings.CreateCheckbox(category, own, L.OWN_PROFILE_TT)
+	self.settings[#self.settings + 1] = ns.Kit.ProfileSetting(category, "MUNDI_PROFILE")
+	self.settings[#self.settings + 1] = ns.Kit.NewsSetting(category, "MUNDI_NEWS")
 end
 
 function O:BuildHeader(category, layout)
@@ -220,24 +217,33 @@ function O:CreateActionsPanel()
 	divider:SetAtlas("Options_HorizontalDivider", true)
 	divider:SetPoint("TOP", 0, -50)
 
-	local y = -70
+	-- the rows scroll below the title (more rows than fit into the settings window)
+	local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+	scroll:SetPoint("TOPLEFT", 0, -60)
+	scroll:SetPoint("BOTTOMRIGHT", -28, 4)
+	local content = CreateFrame("Frame", nil, scroll)
+	content:SetSize(560, 10)
+	scroll:SetScrollChild(content)
+	panel:SetScript("OnSizeChanged", function(_, w) content:SetWidth(math.max(400, (w or 0) - 30)) end)
+
+	local y = -10
 	local function Section(text)
-		local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge")
+		local fs = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge")
 		fs:SetPoint("TOPLEFT", 7, y - 6)
 		fs:SetText(text)
 		y = y - 36
 	end
 	local function Row(label, buttonText, desc, onClick)
-		local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+		local fs = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 		fs:SetPoint("TOPLEFT", 37, y)
 		fs:SetText(label)
-		local button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+		local button = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
 		button:SetSize(200, 26)
-		button:SetPoint("TOPLEFT", panel, "TOPLEFT", 300, y + 6)
+		button:SetPoint("TOPLEFT", content, "TOPLEFT", 300, y + 6)
 		button:SetText(buttonText)
 		button:SetScript("OnClick", onClick)
 		if desc then
-			local d = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+			local d = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 			d:SetPoint("TOPLEFT", fs, "BOTTOMLEFT", 0, -6)
 			d:SetPoint("RIGHT", button, "LEFT", -12, 0)
 			d:SetJustifyH("LEFT")
@@ -256,8 +262,16 @@ function O:CreateActionsPanel()
 	Row(L.MANAGE, L.MANAGE_BTN, L.MANAGE_TT, function() ns.collector:ShowManager() end)
 	Row(L.SORT_RESET, L.SORT_RESET_BTN, L.SORT_RESET_TT, function() ns.collector:ResetOrder() end)
 
+	Section(L.SECTION_PRESETS)
+	for _, p in ipairs(ns.PRESETS) do
+		Row(p.label, L.APPLY_BTN, p.desc, function() ns.ApplyPreset(p.key) end)
+	end
+
 	Section(L.SECTION_DATA)
+	Row(ns.Kit.L.PROFILES, ns.Kit.L.MANAGE, ns.Kit.L.MANAGE_TT, function() ns.Kit.ShowManager() end)
+	Row(ns.Kit.L.SETUP, L.OPEN_BTN, ns.Kit.L.SETUP_TT, function() ns.Kit.ShowWelcome() end)
 	Row(L.RESET_ALL, L.RESET_ALL_BTN, L.RESET_ALL_TT, function() StaticPopup_Show("MUNDI_RESET") end)
+	content:SetHeight(-y + 20)
 	return panel
 end
 

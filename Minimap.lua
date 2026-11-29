@@ -643,8 +643,28 @@ M.INFO = {
 		end
 		return Colored(-free, -10, -3, L.INFO_BAGS_VALUE:format(free))
 	end },
+	{ key = "XP", label = L.INFO_XP, get = function()
+		local cur, max = UnitXP("player"), UnitXPMax("player")
+		if ns.IsSecret(cur) or ns.IsSecret(max) or not max or max <= 0 or ns.MaxLevel() then
+			return L.INFO_LEVEL_VALUE:format(UnitLevel("player") or 0)
+		end
+		local text = L.INFO_XP_VALUE:format(math.floor(cur / max * 100))
+		local rested = GetXPExhaustion and GetXPExhaustion()
+		if rested and not ns.IsSecret(rested) and rested > 0 then
+			text = text .. (" |cff4da6ff+%d%%|r"):format(math.floor(rested / max * 100 + 0.5))
+		end
+		return text
+	end },
 	{ key = "NONE", label = L.INFO_NONE },
 }
+
+-- No experience left to gain (highest level or experience switched off)
+function ns.MaxLevel()
+	if IsXPUserDisabled and IsXPUserDisabled() then return true end
+	local maxLevel = GetMaxLevelForPlayerExpansion and GetMaxLevelForPlayerExpansion()
+		or (GetMaxPlayerLevel and GetMaxPlayerLevel()) or MAX_PLAYER_LEVEL
+	return maxLevel and UnitLevel("player") >= maxLevel or false
+end
 -- Tooltips and clicks of the text fields, in the style of Blizzard's own micro menu tooltips.
 local GOLD = NORMAL_FONT_COLOR or { r = 1, g = 0.82, b = 0 }
 local WHITE = HIGHLIGHT_FONT_COLOR or { r = 1, g = 1, b = 1 }
@@ -707,17 +727,23 @@ local EXTRA = {
 	SERVERTIME = { tip = Times, click = function() if ToggleCalendar then ToggleCalendar() end end },
 	MONEY = {
 		tip = function(tt)
-			local chars = ns.root and ns.root.gold or {}
+			-- With Sundry's bank view on, its list is used (it also knows the warband bank), so both addons
+			-- show the same gold.
+			local sundry = ns.SundryGold()
 			local list, total = {}, 0
-			for key, c in pairs(chars) do
-				list[#list + 1] = { key = key, money = c.money or 0, class = c.class }
-				total = total + (c.money or 0)
+			if sundry then
+				list, total = sundry.rows, sundry.total
+			else
+				for key, c in pairs(ns.root and ns.root.gold or {}) do
+					local color = c.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[c.class] or WHITE
+					local name = key:gsub("%-.*$", "")
+					list[#list + 1] = { ("|cff%02x%02x%02x%s|r"):format(color.r * 255, color.g * 255, color.b * 255, name), c.money or 0 }
+					total = total + (c.money or 0)
+				end
+				table.sort(list, function(a, b) return a[2] > b[2] end)
 			end
-			table.sort(list, function(a, b) return a.money > b.money end)
 			for _, c in ipairs(list) do
-				local color = c.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[c.class] or WHITE
-				local name = c.key:gsub("%-.*$", "")
-				tt:AddDoubleLine(name, Money(c.money), color.r, color.g, color.b, WHITE.r, WHITE.g, WHITE.b)
+				tt:AddDoubleLine(c[1], Money(c[2]), WHITE.r, WHITE.g, WHITE.b, WHITE.r, WHITE.g, WHITE.b)
 			end
 			if #list > 1 then
 				tt:AddDoubleLine(L.TT_TOTAL, Money(total), GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
@@ -730,6 +756,28 @@ local EXTRA = {
 			Hint(tt, L.TT_CLICK_BAGS)
 		end,
 		click = OpenBags,
+	},
+	XP = {
+		tip = function(tt)
+			local level = UnitLevel("player") or 0
+			tt:AddDoubleLine(LEVEL or "Level", tostring(level), GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
+			local cur, max = UnitXP("player"), UnitXPMax("player")
+			if ns.MaxLevel() or ns.IsSecret(cur) or ns.IsSecret(max) or not max or max <= 0 then return end
+			local function N(v) return BreakUpLargeNumbers and BreakUpLargeNumbers(v) or tostring(v) end
+			tt:AddDoubleLine(L.TT_XP_NOW, ("%s / %s"):format(N(cur), N(max)), GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
+			tt:AddDoubleLine(L.TT_XP_LEFT, N(max - cur), GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
+			local rested = GetXPExhaustion and GetXPExhaustion()
+			if rested and not ns.IsSecret(rested) and rested > 0 then
+				tt:AddDoubleLine(L.TT_XP_RESTED, ("%s (%d%%)"):format(N(rested), math.floor(rested / max * 100 + 0.5)),
+					GOLD.r, GOLD.g, GOLD.b, 0.3, 0.65, 1)
+			end
+			-- experience per hour in this session
+			local gained = ns.SessionXP and ns.SessionXP() or 0
+			local secs = GetTime() - (ns.sessionStart or GetTime())
+			if gained > 0 and secs > 60 then
+				tt:AddDoubleLine(L.TT_XP_HOUR, N(math.floor(gained / secs * 3600)), GOLD.r, GOLD.g, GOLD.b, WHITE.r, WHITE.g, WHITE.b)
+			end
+		end,
 	},
 	PING = { tip = Performance },
 	FPS = { tip = Performance },
@@ -930,6 +978,7 @@ function M:UpdateInfoTicker()
 		self.infoTicker:RegisterEvent("PLAYER_MONEY")
 		self.infoTicker:RegisterEvent("BAG_UPDATE_DELAYED")
 		self.infoTicker:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
+		self.infoTicker:RegisterEvent("PLAYER_XP_UPDATE")
 	else
 		self.infoTicker:UnregisterAllEvents()
 	end

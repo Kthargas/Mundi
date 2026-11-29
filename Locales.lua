@@ -209,9 +209,6 @@ L.DIFF_MYTHIC = "Mythic"
 L.LOCKOUTS = "Saved instances"
 L.NO_LOCKOUTS = "None"
 L.SECTION_PROFILE = "Profile"
-L.OWN_PROFILE = "Own settings for this character"
-L.OWN_PROFILE_TT = "Off: this character uses the settings shared by all characters. On: it gets its own copy of them. Switching reloads the UI."
-L.RELOAD_PROFILE = "Mundi: this character now uses other settings.\n\nReload the UI now?"
 L.WM_FADE = "Fade the map while moving"
 L.WM_FADE_TT = "Blizzard's setting: the world map becomes see-through while you move."
 L.TT_LATENCY_HOME = "Latency (home)"
@@ -245,6 +242,58 @@ L.CMD_LAYOUT = "open the layout editor"
 L.CMD_SCAN = "search for addon buttons again"
 L.CMD_ADD = "collect a button by its frame name"
 L.CMD_RESET = "reset all settings"
+L.CMD_PROFILES = "manage profiles"
+L.CMD_SETUP = "open the welcome window again"
+
+-- 1.2.0
+L.INFO_XP = "Experience"
+L.INFO_XP_VALUE = "XP %d%%"
+L.INFO_LEVEL_VALUE = "Level %d"
+L.TT_XP_NOW = "Experience"
+L.TT_XP_LEFT = "To the next level"
+L.TT_XP_RESTED = "Rested"
+L.TT_XP_HOUR = "Per hour (this session)"
+L.SECTION_PRESETS = "Presets"
+L.APPLY_BTN = "Apply"
+L.OPEN_BTN = "Open"
+L.PRESET_APPLIED = "Preset \"%s\" applied."
+L.PRESET_CLASSIC = "Classic"
+L.PRESET_CLASSIC_TT = "Gold dialog frame, header with background, zoom buttons on mouseover."
+L.PRESET_MINIMAL = "Minimal"
+L.PRESET_MINIMAL_TT = "Thin line, header only on mouseover and without background, no zoom buttons."
+L.PRESET_METAL = "Metal"
+L.PRESET_METAL_TT = "Blizzard's metal frame, header with background."
+L.PRESET_LEVELING = "Levelling"
+L.PRESET_LEVELING_TT = "Header: experience with rested bonus, zone, clock."
+L.PRESET_ENDGAME = "Max level"
+L.PRESET_ENDGAME_TT = "Header: gold, zone, durability."
+L.PRESET_PLAIN = "Zone and clock"
+L.PRESET_PLAIN_TT = "Header: zone and clock, like Blizzard's minimap."
+L.SIZE_SMALL = "Small"
+L.SIZE_MEDIUM = "Medium"
+L.SIZE_LARGE = "Large"
+L.PIXELS_SIZE = "%d pixels. Any size from 140 to 400 in the options."
+L.CONFLICT_COLLECTOR = "the addon button collector"
+L.WELCOME_STYLE = "Choose a look"
+L.WELCOME_STYLE_TEXT = "All frames come from the game's own art. The thickness and the distance of the frame can be tuned in the options."
+L.WELCOME_SIZE = "How big?"
+L.WELCOME_SIZE_TEXT = "Edit Mode still moves and scales the minimap as a whole."
+L.WELCOME_INFO = "What should the header show?"
+L.WELCOME_INFO_TEXT = "Three text fields above the map. Hover for details, click to open the matching window. Every field can be changed later."
+L.WELCOME_FINISH = "Almost done"
+L.WELCOME_FINISH_TEXT = "Mundi gathers the minimap buttons of your other addons behind one button. The layout editor places every element around the map."
+L.WELCOME_COLLECTOR = "Collect addon buttons"
+L.WELCOME_COLLECTOR_TT = "One button with the Mundi logo; the others go into its window."
+L.WELCOME_FADE_TT = "The header appears when the mouse is over the map; mail stays visible."
+L.WELCOME_LAYOUT_TT = "Closes this window and opens the layout editor."
+L.NEWS = {
+	"Named profiles: switch at once without a reload, copy, delete, export and import them (Actions > Profiles).",
+	"Presets for the look (classic, minimal, metal) and the header (levelling, max level, zone and clock).",
+	"New header field: experience with rested bonus; the tooltip shows experience per hour.",
+	"The gold tooltip uses Sundry's list when Sundry is loaded, so both show the same gold.",
+	"A note when another minimap addon is loaded; with a button collector like MinimapButtonButton Mundi's own collector steps aside.",
+	"A welcome window on the first start; /mundi setup opens it again.",
+}
 
 if GetLocale() == "deDE" then
 
@@ -447,9 +496,6 @@ if GetLocale() == "deDE" then
 	L.LOCKOUTS = "Instanzsperren"
 	L.NO_LOCKOUTS = "Keine"
 	L.SECTION_PROFILE = "Profil"
-	L.OWN_PROFILE = "Eigene Einstellungen für diesen Charakter"
-	L.OWN_PROFILE_TT = "Aus: Dieser Charakter nutzt die Einstellungen, die alle Charaktere teilen. An: Er bekommt eine eigene Kopie davon. Beim Umschalten wird die Oberfläche neu geladen."
-	L.RELOAD_PROFILE = "Mundi: Dieser Charakter nutzt jetzt andere Einstellungen.\n\nOberfläche jetzt neu laden?"
 	L.WM_FADE = "Karte beim Laufen durchsichtig"
 	L.WM_FADE_TT = "Blizzards Einstellung: Die Weltkarte wird durchsichtig, während du dich bewegst."
 	L.TT_LATENCY_HOME = "Latenz (Heim)"
@@ -480,6 +526,57 @@ if GetLocale() == "deDE" then
 	L.CMD_SCAN = "Addon-Buttons neu suchen"
 	L.CMD_ADD = "Button über seinen Frame-Namen sammeln"
 	L.CMD_RESET = "alle Einstellungen zurücksetzen"
+	L.CMD_PROFILES = "Profile verwalten"
+	L.CMD_SETUP = "Willkommensfenster erneut öffnen"
+
+	L.INFO_XP = "Erfahrung"
+	L.INFO_XP_VALUE = "EP %d%%"
+	L.INFO_LEVEL_VALUE = "Stufe %d"
+	L.TT_XP_NOW = "Erfahrung"
+	L.TT_XP_LEFT = "Bis zur nächsten Stufe"
+	L.TT_XP_RESTED = "Erholt"
+	L.TT_XP_HOUR = "Pro Stunde (diese Sitzung)"
+	L.SECTION_PRESETS = "Vorlagen"
+	L.APPLY_BTN = "Übernehmen"
+	L.OPEN_BTN = "Öffnen"
+	L.PRESET_APPLIED = "Vorlage \"%s\" übernommen."
+	L.PRESET_CLASSIC = "Klassisch"
+	L.PRESET_CLASSIC_TT = "Goldener Dialograhmen, Kopfzeile mit Hintergrund, Zoomknöpfe bei Mausberührung."
+	L.PRESET_MINIMAL = "Schlicht"
+	L.PRESET_MINIMAL_TT = "Dünne Linie, Kopfzeile nur bei Mausberührung und ohne Hintergrund, keine Zoomknöpfe."
+	L.PRESET_METAL = "Metall"
+	L.PRESET_METAL_TT = "Blizzards Metallrahmen, Kopfzeile mit Hintergrund."
+	L.PRESET_LEVELING = "Leveln"
+	L.PRESET_LEVELING_TT = "Kopfzeile: Erfahrung mit Erholungsbonus, Zone, Uhr."
+	L.PRESET_ENDGAME = "Höchststufe"
+	L.PRESET_ENDGAME_TT = "Kopfzeile: Gold, Zone, Haltbarkeit."
+	L.PRESET_PLAIN = "Zone und Uhr"
+	L.PRESET_PLAIN_TT = "Kopfzeile: Zone und Uhr, wie bei Blizzards Minimap."
+	L.SIZE_SMALL = "Klein"
+	L.SIZE_MEDIUM = "Mittel"
+	L.SIZE_LARGE = "Groß"
+	L.PIXELS_SIZE = "%d Pixel. In den Optionen jede Größe von 140 bis 400."
+	L.CONFLICT_COLLECTOR = "den Sammler für Addon-Buttons"
+	L.WELCOME_STYLE = "Wähle einen Stil"
+	L.WELCOME_STYLE_TEXT = "Alle Rahmen stammen aus der Grafik des Spiels. Dicke und Abstand des Rahmens lassen sich in den Optionen einstellen."
+	L.WELCOME_SIZE = "Wie groß?"
+	L.WELCOME_SIZE_TEXT = "Der Bearbeitungsmodus verschiebt und skaliert die Minimap weiterhin als Ganzes."
+	L.WELCOME_INFO = "Was soll die Kopfzeile zeigen?"
+	L.WELCOME_INFO_TEXT = "Drei Textfelder über der Karte. Mit der Maus darüber gibt es Details, ein Klick öffnet das passende Fenster. Jedes Feld lässt sich später ändern."
+	L.WELCOME_FINISH = "Fast fertig"
+	L.WELCOME_FINISH_TEXT = "Mundi sammelt die Minimap-Buttons deiner anderen Addons hinter einem Button. Der Layout-Editor setzt jedes Element rund um die Karte."
+	L.WELCOME_COLLECTOR = "Addon-Buttons sammeln"
+	L.WELCOME_COLLECTOR_TT = "Ein Button mit dem Mundi-Logo; die anderen kommen in sein Fenster."
+	L.WELCOME_FADE_TT = "Die Kopfzeile erscheint, wenn die Maus über der Karte ist; Post bleibt sichtbar."
+	L.WELCOME_LAYOUT_TT = "Schließt dieses Fenster und öffnet den Layout-Editor."
+	L.NEWS = {
+		"Profile mit Namen: sofort wechseln ohne Neuladen, kopieren, löschen, exportieren und importieren (Aktionen > Profile).",
+		"Vorlagen für den Stil (klassisch, schlicht, Metall) und die Kopfzeile (Leveln, Höchststufe, Zone und Uhr).",
+		"Neues Kopfzeilenfeld: Erfahrung mit Erholungsbonus; der Tooltip zeigt Erfahrung pro Stunde.",
+		"Der Gold-Tooltip nutzt die Liste von Sundry, wenn Sundry geladen ist, damit beide dasselbe Gold zeigen.",
+		"Ein Hinweis, wenn ein anderes Minimap-Addon geladen ist; mit einem Button-Sammler wie MinimapButtonButton tritt Mundis eigener Sammler zurück.",
+		"Ein Willkommensfenster beim ersten Start; /mundi setup öffnet es erneut.",
+	}
 end
 
 BINDING_HEADER_MUNDI = L.BINDING_HEADER

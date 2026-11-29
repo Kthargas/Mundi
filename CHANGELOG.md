@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 - 2026-11-29
+
+- **Welcome window** on the first start: look, size, header fields, button collector, header on mouseover and the layout editor, in four steps. `/mundi setup` opens it again.
+- **What's new** after an update: a small window lists the changes (can be switched off).
+- **Named profiles**: choose the profile in the options, switching works at once without a reload (moved elements go back to their places of the new profile). Create, copy, delete, export and import profiles as text (Actions > Profiles, `/mundi profiles`). "Own settings for this character" becomes a profile named after the character.
+- **Presets** on the Actions page: classic, minimal and metal look; header for levelling (experience, zone, clock), max level (gold, zone, durability) or zone and clock.
+- **New header field: experience** in percent with the rested bonus in blue; the tooltip shows experience, what is left, rested experience and experience per hour in this session. At the highest level it shows the level.
+- **Gold**: with Sundry loaded (bank view on) the gold tooltip uses Sundry's list, so both addons show the same characters and the warband bank.
+- **Other addons**: a note in chat when SexyMap, BasicMinimap or ElvUI also change the minimap; with MinimapButtonButton or a similar collector, Mundi's own button collector steps aside once.
+- The Actions page scrolls.
+
 ## 1.1.1 - 2026-11-28
 
 - Removed the resource alert from 1.1.0 again. Blizzard no longer lets addons read the names of the tracking dots on the minimap (they come back as secret values), so the alert could never fire. Its saved settings are cleared on login.
