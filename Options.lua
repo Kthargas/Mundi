@@ -209,6 +209,11 @@ function O:BuildWorldMap(category, layout)
 	Header(layout, L.SECTION_WORLDMAP)
 	self:Checkbox(category, "worldmap", "coords", L.WM_COORDS, L.WM_COORDS_TT)
 	self:Checkbox(category, "worldmap", "caves", L.WM_CAVES, L.WM_CAVES_TT)
+	self:Dropdown(category, "worldmap", "fog", L.WM_FOG, L.WM_FOG_TT, {
+		{ key = "BLIZZARD", label = L.WM_FOG_ON },
+		{ key = "SHOW", label = L.WM_FOG_OFF },
+		{ key = "DIM", label = L.WM_FOG_DIM },
+	})
 	local detailInit = self:Checkbox(category, "worldmap", "detail", L.WM_DETAIL, L.WM_DETAIL_TT)
 	local function Detail() return ns.db.worldmap.detail end
 	DependsOn(self:Slider(category, "worldmap", "detailFrom", L.WM_DETAIL_FROM, L.WM_DETAIL_FROM_TT, 0, 0.9, 0.05, Percent),

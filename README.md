@@ -98,4 +98,4 @@ MIT, see [LICENSE](LICENSE).
 
 ## Credits
 
-The table of minimap tile files used for the minimap detail on the world map (`Data/MinimapTiles.lua`) comes from [OpenMap](https://github.com/openmap-world/openmap), MIT License, copyright (c) 2026 OpenMap contributors.
+The tables of minimap tiles (`Data/MinimapTiles.lua`, minimap detail on the world map) and of the map pieces of unexplored areas (`Data/MapReveal.lua`) come from [OpenMap](https://github.com/openmap-world/openmap), MIT License, copyright (c) 2026 OpenMap contributors.

@@ -39,6 +39,7 @@ ns.DEFAULTS = {
 		detailFrom = 0.25,
 		detailAlpha = 0.75,
 		extraZoom = 3,
+		fog = "BLIZZARD",   -- unexplored areas: BLIZZARD (hidden), SHOW, DIM
 		caves = false,
 		width = nil,
 		coords = true,

@@ -22,6 +22,8 @@ Layout.lua
 WorldMap.lua
 Data\MinimapTiles.lua
 WorldDetail.lua
+Data\MapReveal.lua
+WorldReveal.lua
 Levels.lua
 Options.lua
 Setup.lua

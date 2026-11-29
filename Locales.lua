@@ -338,6 +338,11 @@ L.WM_DETAIL_TT = "Zooming into a zone on the world map, the game's minimap pictu
 L.WM_DETAIL_FROM = "Fades in from"
 L.WM_DETAIL_FROM_TT = "How far you have to zoom in before the minimap detail starts (0% = right away)."
 L.WM_DETAIL_ALPHA = "Strength at Blizzard's closest zoom"
+L.WM_FOG = "Unexplored areas"
+L.WM_FOG_TT = "Covered: Blizzard's way, areas appear once you have been there. Revealed: the whole map is shown. Darkened: unexplored areas are shown, but darker, so you still see where you have not been."
+L.WM_FOG_ON = "Covered (Blizzard)"
+L.WM_FOG_OFF = "Revealed"
+L.WM_FOG_DIM = "Darkened"
 L.WM_EXTRA_ZOOM = "Extra zoom steps"
 L.WM_EXTRA_ZOOM_TT = "Zone maps zoom closer than Blizzard's map, each step 1.5 times. On these steps the minimap detail covers the map completely. Not inside instances and battlegrounds. Takes effect the next time a map opens."
 L.NEWS = {
@@ -345,6 +350,7 @@ L.NEWS = {
 	"Presets for the look (classic, minimal, metal) and the header (levelling, max level, zone and clock).",
 	"New header field: experience with rested bonus; the tooltip shows experience per hour.",
 	"Round map with Mundi's header, minimap detail on the zoomed-in world map and zoom per zone.",
+	"World map: minimap detail when zooming in, closer zoom and unexplored areas covered, revealed or darkened.",
 	"More header texts (hearthstone, queue, guild, friends, item level, speed) and buttons (bags, character, friends, guild, achievements, options).",
 	"The gold tooltip uses Sundry's list when Sundry is loaded, so both show the same gold.",
 	"A note when another minimap addon is loaded; with a button collector like MinimapButtonButton Mundi's own collector steps aside.",
@@ -634,6 +640,7 @@ if GetLocale() == "deDE" then
 		"Vorlagen für den Stil (klassisch, schlicht, Metall) und die Kopfzeile (Leveln, Höchststufe, Zone und Uhr).",
 		"Neues Kopfzeilenfeld: Erfahrung mit Erholungsbonus; der Tooltip zeigt Erfahrung pro Stunde.",
 		"Runde Karte mit Mundis Kopfzeile, Minimap-Details auf der hineingezoomten Weltkarte und Zoom pro Zone.",
+		"Weltkarte: Minimap-Details beim Hineinzoomen, näherer Zoom und Gebietsverdeckung ein, aus oder abgedunkelt.",
 		"Mehr Kopfzeilen-Texte (Ruhestein, Warteschlange, Gilde, Freunde, Gegenstandsstufe, Tempo) und Buttons (Taschen, Charakter, Freunde, Gilde, Erfolge, Optionen).",
 		"Der Gold-Tooltip nutzt die Liste von Sundry, wenn Sundry geladen ist, damit beide dasselbe Gold zeigen.",
 		"Ein Hinweis, wenn ein anderes Minimap-Addon geladen ist; mit einem Button-Sammler wie MinimapButtonButton tritt Mundis eigener Sammler zurück.",
@@ -685,6 +692,11 @@ if GetLocale() == "deDE" then
 	L.WM_DETAIL_FROM = "Blendet ein ab"
 	L.WM_DETAIL_FROM_TT = "Wie weit du hineinzoomen musst, bevor die Minimap-Details einsetzen (0 % = sofort)."
 	L.WM_DETAIL_ALPHA = "Stärke bei Blizzards nächster Stufe"
+	L.WM_FOG = "Gebietsverdeckung"
+	L.WM_FOG_TT = "Ein: wie bei Blizzard, Gebiete erscheinen erst, wenn du dort warst. Aus: die ganze Karte ist sichtbar. Abgedunkelt: unentdeckte Gebiete sind sichtbar, aber dunkler, damit du siehst, wo du noch nicht warst."
+	L.WM_FOG_ON = "Ein (Blizzard)"
+	L.WM_FOG_OFF = "Aus"
+	L.WM_FOG_DIM = "Abgedunkelt"
 	L.WM_EXTRA_ZOOM = "Zusätzliche Zoomstufen"
 	L.WM_EXTRA_ZOOM_TT = "Zonenkarten lassen sich weiter heranzoomen als bei Blizzard, jede Stufe 1,5-fach. Auf diesen Stufen deckt das Minimap-Bild die Karte ganz ab. Nicht in Instanzen und Schlachtfeldern. Wirkt, sobald eine Karte neu geöffnet wird."
 end

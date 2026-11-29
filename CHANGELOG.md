@@ -7,6 +7,7 @@
 - **Named profiles**: choose the profile in the options, switching works at once without a reload (moved elements go back to their places of the new profile). Create, copy, delete, export and import profiles as text (Actions > Profiles, `/mundi profiles`). "Own settings for this character" becomes a profile named after the character.
 - **Presets** on the Actions page: classic, minimal and metal look; header for levelling (experience, zone, clock), max level (gold, zone, durability) or zone and clock.
 - **New header field: experience** in percent with the rested bonus in blue; the tooltip shows experience, what is left, rested experience and experience per hour in this session. At the highest level it shows the level.
+- **Unexplored areas on the world map**: covered (Blizzard), revealed or darkened. The table of map pieces comes from OpenMap (MIT License).
 - **Round map**: choose "Round (Blizzard)" to keep Blizzard's round minimap and only use Mundi's header.
 - **Minimap detail on the world map**: zooming into a zone, the game's minimap pictures fade in over the painted map, the closer the stronger. Zone maps get extra zoom steps beyond Blizzard's closest, where the minimap detail covers the map completely. The tile table comes from OpenMap (MIT License).
 - **Zoom per zone**: the zoom you last used in a zone comes back when you return.

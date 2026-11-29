@@ -170,4 +170,5 @@ read_globals = {
 	"CreateVector2D",
 	"GetPlayerFacing",
 	"C_Minimap",
+	"C_MapExplorationInfo",
 }
