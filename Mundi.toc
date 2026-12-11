@@ -29,5 +29,6 @@ Data\Transports.lua
 Transports.lua
 Data\Ships.lua
 Ships.lua
+MinimapShips.lua
 Options.lua
 Setup.lua

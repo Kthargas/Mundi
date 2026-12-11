@@ -465,6 +465,7 @@ end
 
 -- shared with Ships.lua
 T.Project, T.DockName, T.SetLook, T.FactionShown, T.KIND_TEXT = Project, DockName, SetLook, FactionShown, KIND_TEXT
+T.IconEnter, T.IconLeave = IconEnter, IconLeave
 T.COLORS, T.WORLD, T.CONTINENT, T.ZONE = COLORS, WORLD, CONTINENT, ZONE
 
 ---------------------------------------------------------------------------
