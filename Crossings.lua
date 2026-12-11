@@ -30,6 +30,8 @@ local function ZoneOf(mapID)
 	end
 end
 
+X.ZoneOf = ZoneOf   -- shared with Planner.lua
+
 local function Store()
 	ns.root.crossings = ns.root.crossings or {}
 	return ns.root.crossings

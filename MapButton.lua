@@ -61,6 +61,10 @@ function B:OpenMenu(owner)
 			end
 		end
 		root:CreateDivider()
+		local P = ns.planner
+		local goal = P and P.hooked and P:CanPlan()
+		if goal then root:CreateButton(L.PLAN_HERE_MENU, function() P:Plan(goal) end) end
+		if P and P.goal then root:CreateButton(L.PLAN_CLEAR, function() P:Clear() end) end
 		if ns.atlas then root:CreateButton(L.ATLAS_TITLE, function() ns.atlas:Toggle() end) end
 		root:CreateButton(L.MAP_BUTTON_OPTIONS, function() Mundi_OpenOptions() end)
 	end)

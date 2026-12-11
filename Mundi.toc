@@ -41,5 +41,6 @@ MapButton.lua
 Search.lua
 Data\DungeonAtlas.lua
 Atlas.lua
+Planner.lua
 Options.lua
 Setup.lua
