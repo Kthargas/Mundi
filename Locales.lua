@@ -86,6 +86,16 @@ L.TR_ZEPPELIN = "Zeppelin"
 L.TR_AIRSHIP = "Airship"
 L.TR_TO = "%s to %s"
 L.TR_ONWARD = "to %s"
+L.WM_SHIPS = "Ships live"
+L.WM_SHIPS_TT = "Shows where each boat, zeppelin and airship is right now, and the docks' tooltips count down to the next departure. A ship's clock is set when you ride it, or by other players (see below); until then its time is unknown."
+L.WM_SHIP_SYNC = "Ask other players for the times"
+L.WM_SHIP_SYNC_TT = "Asks players with NauticusClassic nearby, in your guild and in your group for the ships' times. Mundi only asks and never sends its own measurements."
+L.SHIP_EVERY = "Every %s, crossing %s (departure time not known yet)"
+L.SHIP_DOCKED = "At the dock, leaves in %s"
+L.SHIP_ARRIVES = "Arrives in %s, leaves in %s"
+L.SHIP_AT = "At %s"
+L.SHIP_LEAVES = "Leaves for %s in %s"
+L.SHIP_BOUND = "Bound for %s, arrives in %s"
 L.ACTION_TRACKING = "Tracking menu"
 L.ACTION_CALENDAR = "Calendar"
 L.ACTION_OPTIONS = "Mundi options"
@@ -359,15 +369,10 @@ L.WM_FOG_DIM = "Darkened"
 L.WM_EXTRA_ZOOM = "Extra zoom steps"
 L.WM_EXTRA_ZOOM_TT = "Zone maps zoom closer than Blizzard's map, each step 1.5 times. On these steps the minimap detail covers the map completely. Not inside instances and battlegrounds. Takes effect the next time a map opens."
 L.NEWS = {
-	"Named profiles: switch at once without a reload, copy, delete, export and import them (Actions > Profiles).",
-	"Presets for the look (classic, minimal, metal) and the header (levelling, max level, zone and clock).",
-	"New header field: experience with rested bonus; the tooltip shows experience per hour.",
-	"Round map with Mundi's header, minimap detail on the zoomed-in world map and zoom per zone.",
-	"World map: minimap detail when zooming in, closer zoom and unexplored areas covered, revealed or darkened.",
-	"More header texts (hearthstone, queue, guild, friends, item level, speed) and buttons (bags, character, friends, guild, achievements, options).",
-	"The gold tooltip uses Sundry's list when Sundry is loaded, so both show the same gold.",
-	"A note when another minimap addon is loaded; with a button collector like MinimapButtonButton Mundi's own collector steps aside.",
-	"A welcome window on the first start, with every header button and text to choose; /mundi setup opens it again.",
+	"World map: an icon on every harbour and zeppelin tower; the tooltip says where the ships go.",
+	"The routes of boats, zeppelins and airships, in the colour of their faction. Hovering a dock lights up its routes.",
+	"Includes Forever's new routes: Stormwind Harbor, Southshore, Zephras Isle and Powderfuse Port. Options under World map.",
+	"Ships live: where each ship is right now, and the time to the next departure in the docks' tooltips. Ride a ship once, or get the times from players with NauticusClassic.",
 }
 
 if GetLocale() == "deDE" then
@@ -451,6 +456,16 @@ if GetLocale() == "deDE" then
 	L.TR_AIRSHIP = "Luftschiff"
 	L.TR_TO = "%s nach %s"
 	L.TR_ONWARD = "nach %s"
+	L.WM_SHIPS = "Schiffe live"
+	L.WM_SHIPS_TT = "Zeigt, wo jedes Schiff, jeder Zeppelin und jedes Luftschiff gerade ist, und im Tooltip der Häfen läuft die Zeit bis zur nächsten Abfahrt. Die Uhr eines Schiffs wird gestellt, wenn du mitfährst, oder von anderen Spielern (siehe unten); bis dahin ist seine Zeit unbekannt."
+	L.WM_SHIP_SYNC = "Andere Spieler nach den Zeiten fragen"
+	L.WM_SHIP_SYNC_TT = "Fragt Spieler mit NauticusClassic in der Nähe, in deiner Gilde und in deiner Gruppe nach den Zeiten der Schiffe. Mundi fragt nur und sendet nie eigene Messungen."
+	L.SHIP_EVERY = "Alle %s, Überfahrt %s (Abfahrtszeit noch unbekannt)"
+	L.SHIP_DOCKED = "Liegt am Steg, legt ab in %s"
+	L.SHIP_ARRIVES = "Kommt in %s, legt ab in %s"
+	L.SHIP_AT = "Liegt in %s"
+	L.SHIP_LEAVES = "Fährt nach %s in %s"
+	L.SHIP_BOUND = "Unterwegs nach %s, Ankunft in %s"
 	L.ACTION_TRACKING = "Verfolgungsmenü"
 	L.ACTION_CALENDAR = "Kalender"
 	L.ACTION_OPTIONS = "Mundi-Optionen"
@@ -662,15 +677,10 @@ if GetLocale() == "deDE" then
 	L.WELCOME_FADE_TT = "Die Kopfzeile erscheint, wenn die Maus über der Karte ist; Post bleibt sichtbar."
 	L.WELCOME_LAYOUT_TT = "Schließt dieses Fenster und öffnet den Layout-Editor."
 	L.NEWS = {
-		"Profile mit Namen: sofort wechseln ohne Neuladen, kopieren, löschen, exportieren und importieren (Aktionen > Profile).",
-		"Vorlagen für den Stil (klassisch, schlicht, Metall) und die Kopfzeile (Leveln, Höchststufe, Zone und Uhr).",
-		"Neues Kopfzeilenfeld: Erfahrung mit Erholungsbonus; der Tooltip zeigt Erfahrung pro Stunde.",
-		"Runde Karte mit Mundis Kopfzeile, Minimap-Details auf der hineingezoomten Weltkarte und Zoom pro Zone.",
-		"Weltkarte: Minimap-Details beim Hineinzoomen, näherer Zoom und Gebietsverdeckung ein, aus oder abgedunkelt.",
-		"Mehr Kopfzeilen-Texte (Ruhestein, Warteschlange, Gilde, Freunde, Gegenstandsstufe, Tempo) und Buttons (Taschen, Charakter, Freunde, Gilde, Erfolge, Optionen).",
-		"Der Gold-Tooltip nutzt die Liste von Sundry, wenn Sundry geladen ist, damit beide dasselbe Gold zeigen.",
-		"Ein Hinweis, wenn ein anderes Minimap-Addon geladen ist; mit einem Button-Sammler wie MinimapButtonButton tritt Mundis eigener Sammler zurück.",
-		"Ein Willkommensfenster beim ersten Start, in dem du jeden Button und Text der Kopfzeile wählst; /mundi setup öffnet es erneut.",
+		"Weltkarte: ein Symbol an jedem Hafen und Zeppelinturm; der Tooltip sagt, wohin die Schiffe fahren.",
+		"Die Routen von Schiffen, Zeppelinen und Luftschiffen in der Farbe ihrer Fraktion. Mit der Maus über einem Hafen leuchten seine Routen auf.",
+		"Mit den neuen Forever-Routen: Hafen von Sturmwind, Süderstade, Zephras-Insel und Powderfuse Port. Optionen unter Weltkarte.",
+		"Schiffe live: wo jedes Schiff gerade ist, und die Zeit bis zur nächsten Abfahrt im Tooltip der Häfen. Fahr einmal mit, oder hol dir die Zeiten von Spielern mit NauticusClassic.",
 	}
 	L.SHAPE = "Form"
 	L.SHAPE_TT = "Eckig: Mundis eigene Karte mit Rahmen, Größe und Kopfzeile. Rund: Blizzards runde Minimap, wie sie ist; nur die Kopfzeile kommt von Mundi."

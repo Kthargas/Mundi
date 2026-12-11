@@ -230,13 +230,18 @@ local function Note(i)
 	return f
 end
 
+local IconUpdate
+
 local function IconEnter(icon)
 	local d = ns.TRANSPORTS.docks[icon.dock]
 	GameTooltip:SetOwner(icon, "ANCHOR_RIGHT")
 	GameTooltip:AddLine(DockName(icon.dock), 1, 0.82, 0)
 	local kind = L[KIND_TEXT[d[1]]] or ""
-	for _, to in ipairs(d.to) do
-		GameTooltip:AddLine(L.TR_TO:format(kind, DockName(to)), 1, 1, 1)
+	local timed = ns.ships and ns.ships.AddDockLines and ns.ships:AddDockLines(icon.dock)
+	if not timed then
+		for _, to in ipairs(d.to) do
+			GameTooltip:AddLine(L.TR_TO:format(kind, DockName(to)), 1, 1, 1)
+		end
 	end
 	if d[2] == "A" then
 		GameTooltip:AddLine(FACTION_ALLIANCE or "Alliance", 0.5, 0.5, 0.5)
@@ -244,11 +249,21 @@ local function IconEnter(icon)
 		GameTooltip:AddLine(FACTION_HORDE or "Horde", 0.5, 0.5, 0.5)
 	end
 	GameTooltip:Show()
+	icon:SetScript("OnUpdate", IconUpdate)
 	T.lit = icon.dock
 	T:Tint()
 end
 
-local function IconLeave()
+-- The departure times count down while the tooltip is open.
+function IconUpdate(icon, elapsed)
+	icon.tick = (icon.tick or 0) + elapsed
+	if icon.tick < 0.5 then return end
+	icon.tick = 0
+	if GameTooltip:IsOwned(icon) and ns.ships and ns.ships.AddDockLines then IconEnter(icon) end
+end
+
+local function IconLeave(icon)
+	icon:SetScript("OnUpdate", nil)
 	GameTooltip:Hide()
 	T.lit = nil
 	T:Tint()
@@ -447,6 +462,10 @@ function T:Place()
 		end
 	end
 end
+
+-- shared with Ships.lua
+T.Project, T.DockName, T.SetLook, T.FactionShown, T.KIND_TEXT = Project, DockName, SetLook, FactionShown, KIND_TEXT
+T.COLORS, T.WORLD, T.CONTINENT, T.ZONE = COLORS, WORLD, CONTINENT, ZONE
 
 ---------------------------------------------------------------------------
 function T:Setup()
