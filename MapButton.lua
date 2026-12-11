@@ -61,6 +61,7 @@ function B:OpenMenu(owner)
 			end
 		end
 		root:CreateDivider()
+		if ns.atlas then root:CreateButton(L.ATLAS_TITLE, function() ns.atlas:Toggle() end) end
 		root:CreateButton(L.MAP_BUTTON_OPTIONS, function() Mundi_OpenOptions() end)
 	end)
 end

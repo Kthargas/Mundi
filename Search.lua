@@ -39,6 +39,8 @@ local function ZoneAt(cont, x, y)
 	end
 end
 
+F.ZoneAt = ZoneAt   -- shared with Atlas.lua
+
 local function Places()
 	if places then return places end
 	places = {}

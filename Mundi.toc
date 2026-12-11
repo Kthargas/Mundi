@@ -39,5 +39,7 @@ MinimapCompass.lua
 Trail.lua
 MapButton.lua
 Search.lua
+Data\DungeonAtlas.lua
+Atlas.lua
 Options.lua
 Setup.lua

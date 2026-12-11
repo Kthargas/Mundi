@@ -347,6 +347,7 @@ local COMMANDS = {
 	{ "add <Frame>", L.CMD_ADD },
 	{ "profiles", L.CMD_PROFILES },
 	{ "setup", L.CMD_SETUP },
+	{ "atlas", L.CMD_ATLAS },
 	{ "reset", L.CMD_RESET },
 }
 
@@ -378,6 +379,8 @@ SlashCmdList.MUNDI = function(msg)
 		ns.Kit.ShowManager()
 	elseif cmd == "setup" or cmd == "welcome" then
 		ns.Kit.ShowWelcome()
+	elseif cmd == "atlas" then
+		if ns.atlas then ns.atlas:Toggle() end
 	elseif cmd == "news" then
 		ns.Kit.ShowNews()
 	elseif cmd == "reset" then
