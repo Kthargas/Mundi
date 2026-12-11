@@ -223,6 +223,14 @@ function O:BuildWorldMap(category, layout)
 		function(value) return value == 0 and L.OFF or ("+%d"):format(value) end), detailInit, Detail)
 	self:Checkbox(category, "worldmap", "levelHover", L.WM_LEVEL_HOVER, L.WM_LEVEL_HOVER_TT)
 	self:Checkbox(category, "worldmap", "levelMap", L.WM_LEVEL_MAP, L.WM_LEVEL_MAP_TT)
+	local transportInit = self:Checkbox(category, "worldmap", "transports", L.WM_TRANSPORTS, L.WM_TRANSPORTS_TT)
+	local function Transports() return ns.db.worldmap.transports end
+	DependsOn(self:Checkbox(category, "worldmap", "transportRoutes", L.WM_TRANSPORT_ROUTES, L.WM_TRANSPORT_ROUTES_TT),
+		transportInit, Transports)
+	DependsOn(self:Dropdown(category, "worldmap", "transportFaction", L.WM_TRANSPORT_FACTION, L.WM_TRANSPORT_FACTION_TT, {
+		{ key = "MINE", label = L.WM_TRANSPORT_MINE },
+		{ key = "ALL", label = L.WM_TRANSPORT_ALL },
+	}), transportInit, Transports)
 	self:CVarCheckbox(category, "mapFade", "MUNDI_CVAR_MAPFADE", L.WM_FADE, L.WM_FADE_TT)
 end
 

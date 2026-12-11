@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Boats and zeppelins on the world map**: an icon on every harbour and zeppelin tower on the world, continent and zone maps; the tooltip names where the ships from there go. The routes are drawn in the faction's colour (blue Alliance, red Horde, yellow neutral), dashed where they cross the open sea, with a note where a route leaves the map. Hovering a dock lights up its routes. Includes Forever's new routes (Stormwind Harbor, Southshore, Zephras Isle, Powderfuse Port). Options: on/off, routes on/off, own faction and neutral or all. Docks and routes come from OpenMap (MIT License).
+
 ## 1.2.0 - 2026-11-29
 
 - **Welcome window** on the first start, in five steps: look; size, frame and zoom buttons; header preset; header in detail (position, button left and right, the three texts, background, full width, fade); button collector and layout editor. Every choice shows on the minimap at once, and the header stays visible while its pages are open. `/mundi setup` opens it again.
