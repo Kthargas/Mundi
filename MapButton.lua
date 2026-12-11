@@ -23,6 +23,7 @@ ns.AddMapToggle({ key = "ships", label = function() return L.WM_SHIPS end, order
 ns.AddMapToggle({ key = "minimapShips", label = function() return L.WM_MINIMAP_SHIPS end, order = 13 })
 ns.AddMapToggle({ key = "dungeons", label = function() return L.WM_DUNGEONS end, order = 20 })
 ns.AddMapToggle({ key = "crossings", label = function() return L.WM_CROSSINGS end, order = 21 })
+ns.AddMapToggle({ key = "trail", label = function() return L.WM_TRAIL end, order = 40 })
 ns.AddMapToggle({ key = "zoneTooltip", label = function() return L.WM_ZONE_TOOLTIP end, order = 31 })
 ns.AddMapToggle({ key = "levelMap", label = function() return L.WM_LEVEL_MAP end, order = 30 })
 ns.AddMapToggle({ key = "detail", label = function() return L.WM_DETAIL end, order = 60 })

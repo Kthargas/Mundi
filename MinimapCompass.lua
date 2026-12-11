@@ -41,8 +41,8 @@ function C:Place()
 	self.facing, self.width, self.coords = facing, Minimap:GetWidth(), coords
 	local half = Minimap:GetWidth() / 2 - INSET
 	for i, s in ipairs(f.letters) do
-		-- north up at 0; a rotating map turns the world the other way round as you turn
-		local angle = (i - 1) * math.pi / 2 - facing
+		-- north up at 0, clockwise; facing counts the other way: turned west, north is to your right
+		local angle = (i - 1) * math.pi / 2 + facing
 		local dx, dy = math.sin(angle), math.cos(angle)
 		if not ns.IsRound() then
 			-- out to the square's edge

@@ -4,8 +4,8 @@ local ADDON, ns = ...
 -- * the docks within the minimap's view, with the same tooltip as on the world map (departure times),
 -- * the ships whose times are known (Ships.lua), where they are right now,
 -- * standing at a dock, a sound and a note 30 seconds before a ship leaves from there.
--- Mundi's own frames on the minimap; the minimap always keeps north up (Mundi switches rotation off), so
--- a point lies at its distance in yards times the minimap's pixels per yard.
+-- Mundi's own frames on the minimap: a point lies at its distance in yards times the minimap's pixels per
+-- yard (turned with the player on a rotating round minimap; the square one keeps north up).
 local MS = {}
 ns:RegisterModule("minimapShips", MS)
 local L = ns.L
@@ -24,6 +24,7 @@ local function ViewRadius()
 	end
 	return 233 / (1 + Minimap:GetZoom() * 0.25)
 end
+MS.ViewRadius = ViewRadius
 
 function MS:Create()
 	local holder = CreateFrame("Frame", nil, Minimap)
@@ -66,9 +67,23 @@ local function Pin(list, i, size, enter, leave)
 	return f
 end
 
+-- How far a world point lies from the player on the minimap (pixels, right and up), turned with a rotating
+-- round minimap (shared with Trail.lua).
+function MS.Offset(px, py, x, y, scale)
+	local dx, dy = -(y - py) * scale, (x - px) * scale     -- right = east (world Y falls), up = north
+	if ns.IsRound() and GetCVarBool and GetCVarBool("rotateMinimap") and GetPlayerFacing then
+		local facing = GetPlayerFacing()
+		if facing and not ns.IsSecret(facing) then
+			local c, s = math.cos(facing), math.sin(facing)
+			dx, dy = dx * c + dy * s, -dx * s + dy * c
+		end
+	end
+	return dx, dy
+end
+
 -- Places f at a world point relative to the player; points beyond the map sit on its edge, fainter.
 local function Place(f, px, py, x, y, scale, half)
-	local dx, dy = -(y - py) * scale, (x - px) * scale     -- right = east (world Y falls), up = north
+	local dx, dy = MS.Offset(px, py, x, y, scale)
 	local edge = false
 	if ns.IsRound() then
 		local d = math.sqrt(dx * dx + dy * dy)

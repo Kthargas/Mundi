@@ -57,6 +57,7 @@ ns.DEFAULTS = {
 		dungeons = true,
 		zoneTooltip = true,
 		crossings = true,
+		trail = false,
 	},
 	collector = {
 		enabled = true,
