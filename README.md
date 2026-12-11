@@ -40,6 +40,7 @@ own settings window (Esc > Options > AddOns > Mundi, with the pages Header, Addo
 - Player and cursor coordinates under the map.
 - Fade the map while moving (Blizzard's setting, reachable from Mundi's options).
 - Level ranges: next to the zone name under the cursor and in the middle of every zone on a continent map, coloured by your level like quests. Both can be switched off.
+- Boats, zeppelins and airships: an icon on every harbour and zeppelin tower (tooltip: where the ships go), and the routes they sail as lines in their faction's colour, dashed over the open sea. Hovering a dock lights up its routes. Own faction and neutral or all; the routes can be switched off.
 
 ### Addon button collector
 - One classic minimap button with the Mundi logo (or a bag, gears, scroll, map or chest) collects the buttons of other addons (LibDBIcon buttons and other named
@@ -98,4 +99,4 @@ MIT, see [LICENSE](LICENSE).
 
 ## Credits
 
-The tables of minimap tiles (`Data/MinimapTiles.lua`, minimap detail on the world map) and of the map pieces of unexplored areas (`Data/MapReveal.lua`) come from [OpenMap](https://github.com/openmap-world/openmap), MIT License, copyright (c) 2026 OpenMap contributors.
+The tables of minimap tiles (`Data/MinimapTiles.lua`, minimap detail on the world map) the map pieces of unexplored areas (`Data/MapReveal.lua`) and the docks and routes of boats and zeppelins (`Data/Transports.lua`) come from [OpenMap](https://github.com/openmap-world/openmap), MIT License, copyright (c) 2026 OpenMap contributors.

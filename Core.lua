@@ -45,6 +45,9 @@ ns.DEFAULTS = {
 		coords = true,
 		levelHover = true,
 		levelMap = true,
+		transports = true,
+		transportRoutes = true,
+		transportFaction = "MINE",   -- MINE (own faction and neutral) or ALL
 	},
 	collector = {
 		enabled = true,

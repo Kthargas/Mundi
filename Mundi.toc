@@ -25,5 +25,7 @@ WorldDetail.lua
 Data\MapReveal.lua
 WorldReveal.lua
 Levels.lua
+Data\Transports.lua
+Transports.lua
 Options.lua
 Setup.lua
