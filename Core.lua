@@ -52,6 +52,7 @@ ns.DEFAULTS = {
 		shipSync = true,
 		minimapShips = true,
 		shipAlarm = true,
+		mapButton = true,
 	},
 	collector = {
 		enabled = true,

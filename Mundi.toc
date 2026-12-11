@@ -30,5 +30,6 @@ Transports.lua
 Data\Ships.lua
 Ships.lua
 MinimapShips.lua
+MapButton.lua
 Options.lua
 Setup.lua

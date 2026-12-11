@@ -54,6 +54,7 @@ read_globals = {
 	"FACTION_HORDE",
 	"GameTooltip",
 	"GameTooltip_Hide",
+	"MenuUtil",
 	"GameTooltip_SetTitle",
 	"GetAddOnMemoryUsage",
 	"GetCVar",
