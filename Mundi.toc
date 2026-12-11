@@ -29,6 +29,8 @@ Data\Transports.lua
 Transports.lua
 Data\Dungeons.lua
 Dungeons.lua
+Data\Fishing.lua
+ZoneInfo.lua
 Data\Ships.lua
 Ships.lua
 MinimapShips.lua
