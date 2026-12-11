@@ -143,6 +143,7 @@ function O:BuildMap(category, layout)
 	}), coordsInit, function() return GetCVarBool("minimapShowPlayerCoords") end)
 	self:Checkbox(category, "map", "showDiel", L.SHOW_DIEL, L.SHOW_DIEL_TT)
 	self:Checkbox(category, "map", "showInstance", L.SHOW_INSTANCE, L.SHOW_INSTANCE_TT)
+	self:Checkbox(category, "map", "compass", L.COMPASS, L.COMPASS_TT)
 
 	Header(layout, L.SECTION_CLICKS)
 	local actions = ns.extras and ns.extras.ACTIONS or {}

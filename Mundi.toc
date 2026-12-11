@@ -35,6 +35,7 @@ ZoneInfo.lua
 Data\Ships.lua
 Ships.lua
 MinimapShips.lua
+MinimapCompass.lua
 MapButton.lua
 Options.lua
 Setup.lua

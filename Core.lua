@@ -29,6 +29,7 @@ ns.DEFAULTS = {
 		hideCompartment = false,
 		showDiel = true,
 		showInstance = true,
+		compass = true,
 		headerFade = false,
 		combatAlpha = 1,
 		rightClick = "TRACKING",
