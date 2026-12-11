@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 - 2026-12-11
 
 - **Boats and zeppelins on the world map**: an icon on every harbour and zeppelin tower on the world, continent and zone maps; the tooltip names where the ships from there go. The routes are drawn in the faction's colour (blue Alliance, red Horde, yellow neutral), dashed where they cross the open sea, with a note where a route leaves the map. Hovering a dock lights up its routes. Includes Forever's new routes (Stormwind Harbor, Southshore, Zephras Isle, Powderfuse Port). Options: on/off, routes on/off, own faction and neutral or all. Docks and routes come from OpenMap (MIT License).
 

@@ -359,15 +359,9 @@ L.WM_FOG_DIM = "Darkened"
 L.WM_EXTRA_ZOOM = "Extra zoom steps"
 L.WM_EXTRA_ZOOM_TT = "Zone maps zoom closer than Blizzard's map, each step 1.5 times. On these steps the minimap detail covers the map completely. Not inside instances and battlegrounds. Takes effect the next time a map opens."
 L.NEWS = {
-	"Named profiles: switch at once without a reload, copy, delete, export and import them (Actions > Profiles).",
-	"Presets for the look (classic, minimal, metal) and the header (levelling, max level, zone and clock).",
-	"New header field: experience with rested bonus; the tooltip shows experience per hour.",
-	"Round map with Mundi's header, minimap detail on the zoomed-in world map and zoom per zone.",
-	"World map: minimap detail when zooming in, closer zoom and unexplored areas covered, revealed or darkened.",
-	"More header texts (hearthstone, queue, guild, friends, item level, speed) and buttons (bags, character, friends, guild, achievements, options).",
-	"The gold tooltip uses Sundry's list when Sundry is loaded, so both show the same gold.",
-	"A note when another minimap addon is loaded; with a button collector like MinimapButtonButton Mundi's own collector steps aside.",
-	"A welcome window on the first start, with every header button and text to choose; /mundi setup opens it again.",
+	"World map: an icon on every harbour and zeppelin tower; the tooltip says where the ships go.",
+	"The routes of boats, zeppelins and airships, in the colour of their faction. Hovering a dock lights up its routes.",
+	"Includes Forever's new routes: Stormwind Harbor, Southshore, Zephras Isle and Powderfuse Port. Options under World map.",
 }
 
 if GetLocale() == "deDE" then
@@ -662,15 +656,9 @@ if GetLocale() == "deDE" then
 	L.WELCOME_FADE_TT = "Die Kopfzeile erscheint, wenn die Maus über der Karte ist; Post bleibt sichtbar."
 	L.WELCOME_LAYOUT_TT = "Schließt dieses Fenster und öffnet den Layout-Editor."
 	L.NEWS = {
-		"Profile mit Namen: sofort wechseln ohne Neuladen, kopieren, löschen, exportieren und importieren (Aktionen > Profile).",
-		"Vorlagen für den Stil (klassisch, schlicht, Metall) und die Kopfzeile (Leveln, Höchststufe, Zone und Uhr).",
-		"Neues Kopfzeilenfeld: Erfahrung mit Erholungsbonus; der Tooltip zeigt Erfahrung pro Stunde.",
-		"Runde Karte mit Mundis Kopfzeile, Minimap-Details auf der hineingezoomten Weltkarte und Zoom pro Zone.",
-		"Weltkarte: Minimap-Details beim Hineinzoomen, näherer Zoom und Gebietsverdeckung ein, aus oder abgedunkelt.",
-		"Mehr Kopfzeilen-Texte (Ruhestein, Warteschlange, Gilde, Freunde, Gegenstandsstufe, Tempo) und Buttons (Taschen, Charakter, Freunde, Gilde, Erfolge, Optionen).",
-		"Der Gold-Tooltip nutzt die Liste von Sundry, wenn Sundry geladen ist, damit beide dasselbe Gold zeigen.",
-		"Ein Hinweis, wenn ein anderes Minimap-Addon geladen ist; mit einem Button-Sammler wie MinimapButtonButton tritt Mundis eigener Sammler zurück.",
-		"Ein Willkommensfenster beim ersten Start, in dem du jeden Button und Text der Kopfzeile wählst; /mundi setup öffnet es erneut.",
+		"Weltkarte: ein Symbol an jedem Hafen und Zeppelinturm; der Tooltip sagt, wohin die Schiffe fahren.",
+		"Die Routen von Schiffen, Zeppelinen und Luftschiffen in der Farbe ihrer Fraktion. Mit der Maus über einem Hafen leuchten seine Routen auf.",
+		"Mit den neuen Forever-Routen: Hafen von Sturmwind, Süderstade, Zephras-Insel und Powderfuse Port. Optionen unter Weltkarte.",
 	}
 	L.SHAPE = "Form"
 	L.SHAPE_TT = "Eckig: Mundis eigene Karte mit Rahmen, Größe und Kopfzeile. Rund: Blizzards runde Minimap, wie sie ist; nur die Kopfzeile kommt von Mundi."
