@@ -27,5 +27,7 @@ WorldReveal.lua
 Levels.lua
 Data\Transports.lua
 Transports.lua
+Data\Ships.lua
+Ships.lua
 Options.lua
 Setup.lua

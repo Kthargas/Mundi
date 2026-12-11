@@ -231,6 +231,9 @@ function O:BuildWorldMap(category, layout)
 		{ key = "MINE", label = L.WM_TRANSPORT_MINE },
 		{ key = "ALL", label = L.WM_TRANSPORT_ALL },
 	}), transportInit, Transports)
+	local shipsInit = self:Checkbox(category, "worldmap", "ships", L.WM_SHIPS, L.WM_SHIPS_TT)
+	DependsOn(self:Checkbox(category, "worldmap", "shipSync", L.WM_SHIP_SYNC, L.WM_SHIP_SYNC_TT),
+		shipsInit, function() return ns.db.worldmap.ships end)
 	self:CVarCheckbox(category, "mapFade", "MUNDI_CVAR_MAPFADE", L.WM_FADE, L.WM_FADE_TT)
 end
 

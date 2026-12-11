@@ -2,6 +2,7 @@
 
 ## 1.3.0 - 2026-12-11
 
+- **Ships live**: the world map shows where each boat, zeppelin and airship is right now, and the docks' tooltips count down to the next departure (or say the ship is at the dock and when it leaves). A ship's clock is set when you ride it, or by players with NauticusClassic nearby, in your guild or group: Mundi asks them for the times it doesn't know and never sends its own measurements. Clocks are saved per realm. Options: on/off, asking other players on/off. Timetables from NauticusClassicResurrected (MIT License).
 - **Boats and zeppelins on the world map**: an icon on every harbour and zeppelin tower on the world, continent and zone maps; the tooltip names where the ships from there go. The routes are drawn in the faction's colour (blue Alliance, red Horde, yellow neutral), dashed where they cross the open sea, with a note where a route leaves the map. Hovering a dock lights up its routes. Includes Forever's new routes (Stormwind Harbor, Southshore, Zephras Isle, Powderfuse Port). Options: on/off, routes on/off, own faction and neutral or all. Docks and routes come from OpenMap (MIT License).
 
 ## 1.2.0 - 2026-11-29

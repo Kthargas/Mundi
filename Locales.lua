@@ -86,6 +86,16 @@ L.TR_ZEPPELIN = "Zeppelin"
 L.TR_AIRSHIP = "Airship"
 L.TR_TO = "%s to %s"
 L.TR_ONWARD = "to %s"
+L.WM_SHIPS = "Ships live"
+L.WM_SHIPS_TT = "Shows where each boat, zeppelin and airship is right now, and the docks' tooltips count down to the next departure. A ship's clock is set when you ride it, or by other players (see below); until then its time is unknown."
+L.WM_SHIP_SYNC = "Ask other players for the times"
+L.WM_SHIP_SYNC_TT = "Asks players with NauticusClassic nearby, in your guild and in your group for the ships' times. Mundi only asks and never sends its own measurements."
+L.SHIP_UNKNOWN = "Departure time not known yet"
+L.SHIP_DOCKED = "At the dock, leaves in %s"
+L.SHIP_ARRIVES = "Arrives in %s, leaves in %s"
+L.SHIP_AT = "At %s"
+L.SHIP_LEAVES = "Leaves for %s in %s"
+L.SHIP_BOUND = "Bound for %s, arrives in %s"
 L.ACTION_TRACKING = "Tracking menu"
 L.ACTION_CALENDAR = "Calendar"
 L.ACTION_OPTIONS = "Mundi options"
@@ -362,6 +372,7 @@ L.NEWS = {
 	"World map: an icon on every harbour and zeppelin tower; the tooltip says where the ships go.",
 	"The routes of boats, zeppelins and airships, in the colour of their faction. Hovering a dock lights up its routes.",
 	"Includes Forever's new routes: Stormwind Harbor, Southshore, Zephras Isle and Powderfuse Port. Options under World map.",
+	"Ships live: where each ship is right now, and the time to the next departure in the docks' tooltips. Ride a ship once, or get the times from players with NauticusClassic.",
 }
 
 if GetLocale() == "deDE" then
@@ -445,6 +456,16 @@ if GetLocale() == "deDE" then
 	L.TR_AIRSHIP = "Luftschiff"
 	L.TR_TO = "%s nach %s"
 	L.TR_ONWARD = "nach %s"
+	L.WM_SHIPS = "Schiffe live"
+	L.WM_SHIPS_TT = "Zeigt, wo jedes Schiff, jeder Zeppelin und jedes Luftschiff gerade ist, und im Tooltip der Häfen läuft die Zeit bis zur nächsten Abfahrt. Die Uhr eines Schiffs wird gestellt, wenn du mitfährst, oder von anderen Spielern (siehe unten); bis dahin ist seine Zeit unbekannt."
+	L.WM_SHIP_SYNC = "Andere Spieler nach den Zeiten fragen"
+	L.WM_SHIP_SYNC_TT = "Fragt Spieler mit NauticusClassic in der Nähe, in deiner Gilde und in deiner Gruppe nach den Zeiten der Schiffe. Mundi fragt nur und sendet nie eigene Messungen."
+	L.SHIP_UNKNOWN = "Abfahrtszeit noch unbekannt"
+	L.SHIP_DOCKED = "Liegt am Steg, legt ab in %s"
+	L.SHIP_ARRIVES = "Kommt in %s, legt ab in %s"
+	L.SHIP_AT = "Liegt in %s"
+	L.SHIP_LEAVES = "Fährt nach %s in %s"
+	L.SHIP_BOUND = "Unterwegs nach %s, Ankunft in %s"
 	L.ACTION_TRACKING = "Verfolgungsmenü"
 	L.ACTION_CALENDAR = "Kalender"
 	L.ACTION_OPTIONS = "Mundi-Optionen"
@@ -659,6 +680,7 @@ if GetLocale() == "deDE" then
 		"Weltkarte: ein Symbol an jedem Hafen und Zeppelinturm; der Tooltip sagt, wohin die Schiffe fahren.",
 		"Die Routen von Schiffen, Zeppelinen und Luftschiffen in der Farbe ihrer Fraktion. Mit der Maus über einem Hafen leuchten seine Routen auf.",
 		"Mit den neuen Forever-Routen: Hafen von Sturmwind, Süderstade, Zephras-Insel und Powderfuse Port. Optionen unter Weltkarte.",
+		"Schiffe live: wo jedes Schiff gerade ist, und die Zeit bis zur nächsten Abfahrt im Tooltip der Häfen. Fahr einmal mit, oder hol dir die Zeiten von Spielern mit NauticusClassic.",
 	}
 	L.SHAPE = "Form"
 	L.SHAPE_TT = "Eckig: Mundis eigene Karte mit Rahmen, Größe und Kopfzeile. Rund: Blizzards runde Minimap, wie sie ist; nur die Kopfzeile kommt von Mundi."

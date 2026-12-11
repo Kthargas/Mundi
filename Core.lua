@@ -48,6 +48,8 @@ ns.DEFAULTS = {
 		transports = true,
 		transportRoutes = true,
 		transportFaction = "MINE",   -- MINE (own faction and neutral) or ALL
+		ships = true,
+		shipSync = true,
 	},
 	collector = {
 		enabled = true,
