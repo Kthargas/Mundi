@@ -421,10 +421,11 @@ L.WM_FOG_DIM = "Darkened"
 L.WM_EXTRA_ZOOM = "Extra zoom steps"
 L.WM_EXTRA_ZOOM_TT = "Zone maps zoom closer than Blizzard's map, each step 1.5 times. On these steps the minimap detail covers the map completely. Not inside instances and battlegrounds. Takes effect the next time a map opens."
 L.NEWS = {
-	"World map: an icon on every harbour and zeppelin tower; the tooltip says where the ships go.",
-	"The routes of boats, zeppelins and airships, in the colour of their faction. Hovering a dock lights up its routes.",
-	"Includes Forever's new routes: Stormwind Harbor, Southshore, Zephras Isle and Powderfuse Port. Options under World map.",
-	"Ships live: where each ship is right now, and the time to the next departure in the docks' tooltips. Ride a ship once, or get the times from players with NauticusClassic.",
+	"A Mundi button on the world map: switch map features on and off, plan a way, open the dungeon atlas. Next to it a search field.",
+	"Dungeon and raid entrances with level ranges, and a dungeon atlas with Blizzard's maps and the bosses (/mundi atlas).",
+	"Travel planner: open the map of a zone and choose \"Plan the way here\" in the Mundi button's menu.",
+	"Zone tooltip on the continent map: exploration with the missing areas lit up, fishing skill, dungeons.",
+	"Arrows at zone crossings (learned as you travel), docks and ships on the minimap, departure reminder, compass letters, breadcrumb trail (off by default).",
 }
 
 if GetLocale() == "deDE" then
@@ -781,10 +782,11 @@ if GetLocale() == "deDE" then
 	L.WELCOME_FADE_TT = "Die Kopfzeile erscheint, wenn die Maus über der Karte ist; Post bleibt sichtbar."
 	L.WELCOME_LAYOUT_TT = "Schließt dieses Fenster und öffnet den Layout-Editor."
 	L.NEWS = {
-		"Weltkarte: ein Symbol an jedem Hafen und Zeppelinturm; der Tooltip sagt, wohin die Schiffe fahren.",
-		"Die Routen von Schiffen, Zeppelinen und Luftschiffen in der Farbe ihrer Fraktion. Mit der Maus über einem Hafen leuchten seine Routen auf.",
-		"Mit den neuen Forever-Routen: Hafen von Sturmwind, Süderstade, Zephras-Insel und Powderfuse Port. Optionen unter Weltkarte.",
-		"Schiffe live: wo jedes Schiff gerade ist, und die Zeit bis zur nächsten Abfahrt im Tooltip der Häfen. Fahr einmal mit, oder hol dir die Zeiten von Spielern mit NauticusClassic.",
+		"Ein Mundi-Knopf auf der Weltkarte: Kartenfunktionen ein- und ausschalten, Wege planen, Dungeon-Atlas öffnen. Daneben ein Suchfeld.",
+		"Dungeon- und Raideingänge mit Levelbereich, und ein Dungeon-Atlas mit Blizzards Karten und den Bossen (/mundi atlas).",
+		"Reiseplaner: Karte einer Zone öffnen und im Menü des Mundi-Knopfs \"Weg hierher planen\" wählen.",
+		"Zonen-Tooltip auf der Kontinentkarte: Erkundung mit leuchtenden fehlenden Gebieten, Angelskill, Dungeons.",
+		"Pfeile an Zonenübergängen (lernt Mundi beim Reisen), Häfen und Schiffe auf der Minimap, Abfahrtswecker, Kompassbuchstaben, Brotkrumenspur (standardmäßig aus).",
 	}
 	L.SHAPE = "Form"
 	L.SHAPE_TT = "Eckig: Mundis eigene Karte mit Rahmen, Größe und Kopfzeile. Rund: Blizzards runde Minimap, wie sie ist; nur die Kopfzeile kommt von Mundi."
