@@ -55,6 +55,7 @@ ns.DEFAULTS = {
 		mapButton = true,
 		dungeons = true,
 		zoneTooltip = true,
+		crossings = true,
 	},
 	collector = {
 		enabled = true,

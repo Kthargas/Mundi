@@ -224,6 +224,7 @@ function O:BuildWorldMap(category, layout)
 	self:Checkbox(category, "worldmap", "levelHover", L.WM_LEVEL_HOVER, L.WM_LEVEL_HOVER_TT)
 	self:Checkbox(category, "worldmap", "levelMap", L.WM_LEVEL_MAP, L.WM_LEVEL_MAP_TT)
 	self:Checkbox(category, "worldmap", "dungeons", L.WM_DUNGEONS, L.WM_DUNGEONS_TT)
+	self:Checkbox(category, "worldmap", "crossings", L.WM_CROSSINGS, L.WM_CROSSINGS_TT)
 	self:Checkbox(category, "worldmap", "zoneTooltip", L.WM_ZONE_TOOLTIP, L.WM_ZONE_TOOLTIP_TT)
 	local transportInit = self:Checkbox(category, "worldmap", "transports", L.WM_TRANSPORTS, L.WM_TRANSPORTS_TT)
 	local function Transports() return ns.db.worldmap.transports end
