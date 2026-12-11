@@ -169,7 +169,10 @@ function S:AddDockLines(dock)
 		GameTooltip:AddLine(L.TR_TO:format(kind, to and T.DockName(to) or "?"), 1, 1, 1)
 		local cycle = self:Cycle(route.id)
 		if not cycle then
-			GameTooltip:AddLine("   " .. L.SHIP_UNKNOWN, 0.6, 0.6, 0.6)
+			-- without a clock only what never changes: how often it goes and how long the crossing takes
+			local d, nextStop = route.docks[stop], route.docks[stop % #route.docks + 1]
+			local crossing = nextStop and Until(route, d[3], nextStop[2])
+			GameTooltip:AddLine("   " .. L.SHIP_EVERY:format(Clock(route.rtt), Clock(crossing or 0)), 0.6, 0.6, 0.6)
 		else
 			local d = route.docks[stop]
 			if cycle >= d[2] and cycle < d[3] then
