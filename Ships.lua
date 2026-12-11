@@ -215,6 +215,10 @@ local function ShipLeave(icon)
 	GameTooltip:Hide()
 end
 
+-- shared with MinimapShips.lua
+S.routes, S.At, S.State, S.Until, S.Clock, S.NextDock = routes, At, State, Until, Clock, NextDock
+S.ShipEnter, S.ShipLeave = ShipEnter, ShipLeave
+
 ---------------------------------------------------------------------------
 -- On the world map
 ---------------------------------------------------------------------------

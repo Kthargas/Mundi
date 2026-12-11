@@ -143,6 +143,7 @@ function O:BuildMap(category, layout)
 	}), coordsInit, function() return GetCVarBool("minimapShowPlayerCoords") end)
 	self:Checkbox(category, "map", "showDiel", L.SHOW_DIEL, L.SHOW_DIEL_TT)
 	self:Checkbox(category, "map", "showInstance", L.SHOW_INSTANCE, L.SHOW_INSTANCE_TT)
+	self:Checkbox(category, "map", "compass", L.COMPASS, L.COMPASS_TT)
 
 	Header(layout, L.SECTION_CLICKS)
 	local actions = ns.extras and ns.extras.ACTIONS or {}
@@ -223,6 +224,10 @@ function O:BuildWorldMap(category, layout)
 		function(value) return value == 0 and L.OFF or ("+%d"):format(value) end), detailInit, Detail)
 	self:Checkbox(category, "worldmap", "levelHover", L.WM_LEVEL_HOVER, L.WM_LEVEL_HOVER_TT)
 	self:Checkbox(category, "worldmap", "levelMap", L.WM_LEVEL_MAP, L.WM_LEVEL_MAP_TT)
+	self:Checkbox(category, "worldmap", "dungeons", L.WM_DUNGEONS, L.WM_DUNGEONS_TT)
+	self:Checkbox(category, "worldmap", "crossings", L.WM_CROSSINGS, L.WM_CROSSINGS_TT)
+	self:Checkbox(category, "worldmap", "trail", L.WM_TRAIL, L.WM_TRAIL_TT)
+	self:Checkbox(category, "worldmap", "zoneTooltip", L.WM_ZONE_TOOLTIP, L.WM_ZONE_TOOLTIP_TT)
 	local transportInit = self:Checkbox(category, "worldmap", "transports", L.WM_TRANSPORTS, L.WM_TRANSPORTS_TT)
 	local function Transports() return ns.db.worldmap.transports end
 	DependsOn(self:Checkbox(category, "worldmap", "transportRoutes", L.WM_TRANSPORT_ROUTES, L.WM_TRANSPORT_ROUTES_TT),
@@ -234,6 +239,12 @@ function O:BuildWorldMap(category, layout)
 	local shipsInit = self:Checkbox(category, "worldmap", "ships", L.WM_SHIPS, L.WM_SHIPS_TT)
 	DependsOn(self:Checkbox(category, "worldmap", "shipSync", L.WM_SHIP_SYNC, L.WM_SHIP_SYNC_TT),
 		shipsInit, function() return ns.db.worldmap.ships end)
+	self:Checkbox(category, "worldmap", "minimapShips", L.WM_MINIMAP_SHIPS, L.WM_MINIMAP_SHIPS_TT)
+	DependsOn(self:Checkbox(category, "worldmap", "shipAlarm", L.WM_SHIP_ALARM, L.WM_SHIP_ALARM_TT),
+		shipsInit, function() return ns.db.worldmap.ships end)
+	local buttonInit = self:Checkbox(category, "worldmap", "mapButton", L.WM_MAP_BUTTON, L.WM_MAP_BUTTON_TT)
+	DependsOn(self:Checkbox(category, "worldmap", "mapSearch", L.WM_SEARCH, L.WM_SEARCH_TT),
+		buttonInit, function() return ns.db.worldmap.mapButton end)
 	self:CVarCheckbox(category, "mapFade", "MUNDI_CVAR_MAPFADE", L.WM_FADE, L.WM_FADE_TT)
 end
 

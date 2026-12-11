@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0 - 2026-12-11
+
+- **Mundi button on the world map**: top right on the map. Left click opens a menu to switch Mundi's map features on and off, plan a way and open the dungeon atlas; right click opens the options.
+- **Search field on the world map**, next to the button: zones, dungeons, raids and harbours light up on the map you are looking at and are listed with where they are. "Fishing" finds the zones where fish bite for your skill. The map is never switched.
+- **Dungeon and raid entrances**: an icon at every entrance with its level range, coloured for your level; the tooltip lists every instance and wing there. A click opens it in the dungeon atlas.
+- **Dungeon atlas**: a window with Blizzard's own map of every classic dungeon and raid, floor by floor, the bosses numbered on it, and a list of all instances with their levels (`/mundi atlas`). Forever's new dungeons are listed too; the game has no maps of them.
+- **Travel planner**: open the map of the zone you want to go to and choose "Plan the way here" in the Mundi button's menu. The way is drawn on the map and listed step by step: walking through zones, boats, zeppelins and the Deeprun Tram, with live departure times where Mundi knows the ship's clock.
+- **Zone tooltip on the continent map** (option): level range, exploration "x of y" with the missing areas lit up on the map, the zone's fishing skill next to yours, and its dungeons.
+- **Arrows at zone crossings**: on the zone maps, where you can walk into the next zone. The game has no list of these, so Mundi learns each crossing the first time you use it (for all your characters); only crossings you have really used are shown. The travel planner uses them too.
+- **Minimap**: docks and live ships, and a departure reminder (sound and note 30 seconds before your ship leaves while you stand at its dock). Compass letters N, E, S, W at the edge.
+- **Breadcrumb trail** (off by default): small dots where you have been lately, on the world map and the minimap.
+- With a rotating round minimap, Mundi's pins on it now turn with you.
+- Entrances, dungeon maps and fishing levels come from OpenMap (MIT License); the fishing levels are the cMaNGOS project's (classic-db).
+
 ## 1.3.0 - 2026-12-11
 
 - **Ships live**: the world map shows where each boat, zeppelin and airship is right now, and the docks' tooltips count down to the next departure (or say the ship is at the dock and when it leaves). A ship's clock is set when you ride it, or by players with NauticusClassic nearby, in your guild or group: Mundi asks them for the times it doesn't know and never sends its own measurements. Clocks are saved per realm. Options: on/off, asking other players on/off. Timetables from NauticusClassicResurrected (MIT License).

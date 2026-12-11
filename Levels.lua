@@ -102,6 +102,7 @@ local function RangeText(minLevel, maxLevel)
 	if minLevel == maxLevel then return tostring(minLevel) end
 	return ("%d-%d"):format(minLevel, maxLevel)
 end
+V.LevelColor = LevelColor   -- shared with Dungeons.lua
 
 ---------------------------------------------------------------------------
 -- Next to the zone name under the cursor
@@ -207,6 +208,8 @@ local function ZoneSpot(continentID, zoneID)
 	spots[key] = spot
 	return spot or nil
 end
+
+V.ZoneSpot = ZoneSpot   -- shared with Search.lua
 
 function V:CreateMapLabels()
 	local canvas = WorldMapFrame.ScrollContainer.Child
