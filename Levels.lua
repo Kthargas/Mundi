@@ -102,6 +102,7 @@ local function RangeText(minLevel, maxLevel)
 	if minLevel == maxLevel then return tostring(minLevel) end
 	return ("%d-%d"):format(minLevel, maxLevel)
 end
+V.LevelColor = LevelColor   -- shared with Dungeons.lua
 
 ---------------------------------------------------------------------------
 -- Next to the zone name under the cursor

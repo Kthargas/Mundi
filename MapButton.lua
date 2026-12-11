@@ -21,6 +21,7 @@ ns.AddMapToggle({ key = "transports", label = function() return L.WM_TRANSPORTS 
 ns.AddMapToggle({ key = "transportRoutes", label = function() return L.WM_TRANSPORT_ROUTES end, order = 11 })
 ns.AddMapToggle({ key = "ships", label = function() return L.WM_SHIPS end, order = 12 })
 ns.AddMapToggle({ key = "minimapShips", label = function() return L.WM_MINIMAP_SHIPS end, order = 13 })
+ns.AddMapToggle({ key = "dungeons", label = function() return L.WM_DUNGEONS end, order = 20 })
 ns.AddMapToggle({ key = "levelMap", label = function() return L.WM_LEVEL_MAP end, order = 30 })
 ns.AddMapToggle({ key = "detail", label = function() return L.WM_DETAIL end, order = 60 })
 ns.AddMapToggle({ key = "fog", label = function() return L.WM_FOG end, order = 61, choices = {

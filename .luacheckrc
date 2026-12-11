@@ -55,6 +55,7 @@ read_globals = {
 	"GameTooltip",
 	"GameTooltip_Hide",
 	"MenuUtil",
+	"GetRealZoneText",
 	"GameTooltip_SetTitle",
 	"GetAddOnMemoryUsage",
 	"GetCVar",

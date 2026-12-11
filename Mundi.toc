@@ -27,6 +27,8 @@ WorldReveal.lua
 Levels.lua
 Data\Transports.lua
 Transports.lua
+Data\Dungeons.lua
+Dungeons.lua
 Data\Ships.lua
 Ships.lua
 MinimapShips.lua

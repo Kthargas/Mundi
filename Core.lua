@@ -53,6 +53,7 @@ ns.DEFAULTS = {
 		minimapShips = true,
 		shipAlarm = true,
 		mapButton = true,
+		dungeons = true,
 	},
 	collector = {
 		enabled = true,
