@@ -242,7 +242,9 @@ function O:BuildWorldMap(category, layout)
 	self:Checkbox(category, "worldmap", "minimapShips", L.WM_MINIMAP_SHIPS, L.WM_MINIMAP_SHIPS_TT)
 	DependsOn(self:Checkbox(category, "worldmap", "shipAlarm", L.WM_SHIP_ALARM, L.WM_SHIP_ALARM_TT),
 		shipsInit, function() return ns.db.worldmap.ships end)
-	self:Checkbox(category, "worldmap", "mapButton", L.WM_MAP_BUTTON, L.WM_MAP_BUTTON_TT)
+	local buttonInit = self:Checkbox(category, "worldmap", "mapButton", L.WM_MAP_BUTTON, L.WM_MAP_BUTTON_TT)
+	DependsOn(self:Checkbox(category, "worldmap", "mapSearch", L.WM_SEARCH, L.WM_SEARCH_TT),
+		buttonInit, function() return ns.db.worldmap.mapButton end)
 	self:CVarCheckbox(category, "mapFade", "MUNDI_CVAR_MAPFADE", L.WM_FADE, L.WM_FADE_TT)
 end
 

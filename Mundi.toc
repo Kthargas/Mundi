@@ -38,5 +38,6 @@ MinimapShips.lua
 MinimapCompass.lua
 Trail.lua
 MapButton.lua
+Search.lua
 Options.lua
 Setup.lua

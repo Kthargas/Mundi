@@ -209,6 +209,8 @@ local function ZoneSpot(continentID, zoneID)
 	return spot or nil
 end
 
+V.ZoneSpot = ZoneSpot   -- shared with Search.lua
+
 function V:CreateMapLabels()
 	local canvas = WorldMapFrame.ScrollContainer.Child
 	local holder = CreateFrame("Frame", nil, canvas)

@@ -58,6 +58,7 @@ ns.DEFAULTS = {
 		zoneTooltip = true,
 		crossings = true,
 		trail = false,
+		mapSearch = true,
 	},
 	collector = {
 		enabled = true,
