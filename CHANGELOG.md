@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 - 2026-12-12
+
+- Options, Actions page: a description that wraps to several lines no longer runs into the next row; each row is now as tall as its text.
+
 ## 1.5.0 - 2026-12-12
 
 - **Flights in the travel planner**: the way now also takes flights between the flight masters your character knows. Mundi notes them each time you open a flight master's map, so open one once per character. Several flights in a row are listed as one step with the time they take: the times Sundry has measured, if you use it, otherwise worked out from the length of the flight. The flight network comes from OpenMap (MIT License).

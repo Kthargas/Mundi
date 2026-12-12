@@ -423,6 +423,7 @@ L.WM_FOG_DIM = "Darkened"
 L.WM_EXTRA_ZOOM = "Extra zoom steps"
 L.WM_EXTRA_ZOOM_TT = "Zone maps zoom closer than Blizzard's map, each step 1.5 times. On these steps the minimap detail covers the map completely. Not inside instances and battlegrounds. Takes effect the next time a map opens."
 L.NEWS = {
+	"Actions page in the options: long descriptions no longer overlap the next row.",
 	"Travel planner with flights: the flight masters your character knows (open a flight master's map once), flight times from Sundry if you use it.",
 	"The zone tooltip on the continent map follows the cursor smoothly.",
 	"Ship and zeppelin routes: where they lead now shows on hover instead of as text on the map.",
@@ -784,6 +785,7 @@ if GetLocale() == "deDE" then
 	L.WELCOME_FADE_TT = "Die Kopfzeile erscheint, wenn die Maus über der Karte ist; Post bleibt sichtbar."
 	L.WELCOME_LAYOUT_TT = "Schließt dieses Fenster und öffnet den Layout-Editor."
 	L.NEWS = {
+		"Aktionen-Seite in den Optionen: lange Beschreibungen überlappen die nächste Zeile nicht mehr.",
 		"Reiseplaner mit Flügen: die Flugmeister, die dein Charakter kennt (einmal die Karte eines Flugmeisters öffnen), Flugzeiten von Sundry, wenn du es nutzt.",
 		"Der Zonen-Tooltip auf der Kontinentkarte folgt dem Mauszeiger jetzt flüssig.",
 		"Schiffs- und Zeppelinrouten: wohin sie führen, steht jetzt im Tooltip statt als Text auf der Karte.",
