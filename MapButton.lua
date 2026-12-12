@@ -26,6 +26,7 @@ ns.AddMapToggle({ key = "crossings", label = function() return L.WM_CROSSINGS en
 ns.AddMapToggle({ key = "trail", label = function() return L.WM_TRAIL end, order = 40 })
 ns.AddMapToggle({ key = "zoneTooltip", label = function() return L.WM_ZONE_TOOLTIP end, order = 31 })
 ns.AddMapToggle({ key = "levelMap", label = function() return L.WM_LEVEL_MAP end, order = 30 })
+ns.AddMapToggle({ key = "seamless", label = function() return L.WM_SEAMLESS end, order = 59 })
 ns.AddMapToggle({ key = "detail", label = function() return L.WM_DETAIL end, order = 60 })
 ns.AddMapToggle({ key = "fog", label = function() return L.WM_FOG end, order = 61, choices = {
 	{ "BLIZZARD", function() return L.WM_FOG_ON end },
