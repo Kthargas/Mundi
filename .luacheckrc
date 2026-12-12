@@ -25,6 +25,11 @@ globals = {
 
 -- Game API used by this addon
 read_globals = {
+	"C_TaxiMap",
+	"GetTaxiMapID",
+	"NumTaxiNodes",
+	"SundryDB",
+	"TaxiNodeGetType",
 	"BACKPACK_TOOLTIP",
 	"ButtonFrameTemplate_HideAttic",
 	"ButtonFrameTemplate_HideButtonBar",

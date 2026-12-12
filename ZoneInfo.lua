@@ -112,9 +112,12 @@ function Z:Create()
 	local elapsed = 0
 	driver:SetScript("OnUpdate", function(_, dt)
 		elapsed = elapsed + dt
-		if elapsed < 0.1 then return end
-		elapsed = 0
-		Z:Update()
+		if elapsed >= 0.1 then
+			elapsed = 0
+			Z:Update()
+		elseif Z.zone then
+			Z:Follow()   -- the tooltip follows the cursor every frame, the zone is looked up ten times a second
+		end
 	end)
 	driver:SetScript("OnHide", function() Z:Clear() end)
 end
@@ -239,7 +242,11 @@ function Z:Update()
 		self.zone = zone.mapID
 		self:Fill(mapID, zone)
 	end
-	-- next to the cursor
+	self:Follow()
+end
+
+-- next to the cursor
+function Z:Follow()
 	local scale = UIParent:GetEffectiveScale()
 	local cx, cy = GetCursorPosition()
 	self.tip:ClearAllPoints()

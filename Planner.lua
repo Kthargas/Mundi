@@ -6,6 +6,9 @@ local ADDON, ns = ...
 -- want to get to; the map itself is never switched.
 -- On foot: the classic zone borders you can walk over, plus every crossing Mundi has learned (Crossings.lua).
 -- By ship: the docks and routes of Data/Transports.lua, your faction's and the neutral ones.
+-- By air: the flights of Data/Flights.lua between the flight masters this character has learned (read
+-- each time you open a flight master's map). Flight times: the ones Sundry has measured, if it is
+-- installed, otherwise from the flight's length.
 -- Mundi's own lines and frames on Blizzard's map; Blizzard's map code is never called.
 local P = {}
 ns:RegisterModule("planner", P)
@@ -16,7 +19,9 @@ local CONTINENT_MAP = { [0] = 1415, [1] = 1414, [2991] = 2521 }
 local SPEED = 7          -- yards per second on foot / mounted, for weighing the ways only (never shown)
 local SHIP_EXTRA = 60    -- seconds added to every ship, so a short walk beats a boat
 local LINE_PX = 3
-local COLORS = { walk = { 0.35, 1, 0.35 }, ship = { 0.3, 0.85, 1 }, tram = { 0.3, 0.85, 1 } }
+local COLORS = { walk = { 0.35, 1, 0.35 }, ship = { 0.3, 0.85, 1 }, tram = { 0.3, 0.85, 1 }, flight = { 1, 0.8, 0.2 } }
+local FLIGHT_SPEED = 30   -- yards per second along a flight's path (classic flights, roughly)
+local FLIGHT_EXTRA = 15   -- seconds added to every flight (getting on and off)
 
 -- Zones you can walk between (classic Azeroth), both ways.
 local WALK = {
@@ -74,6 +79,56 @@ local function Mine(faction)
 end
 
 ---------------------------------------------------------------------------
+-- Flights
+---------------------------------------------------------------------------
+-- what a flight master's map lists as learned (DISTANT ones are only flown through)
+local LEARNED = { CURRENT = true, REACHABLE = true, UNREACHABLE = true }
+
+local function Known() return ns.char and ns.char.flightsKnown end
+
+-- At a flight master: the flight masters this character knows, by node ID, and their names in the
+-- client's language.
+function P:LearnFlights()
+	if not (ns.char and NumTaxiNodes and TaxiNodeGetType and C_TaxiMap and C_TaxiMap.GetAllTaxiNodes
+		and GetTaxiMapID) then
+		return
+	end
+	local ok, list = pcall(C_TaxiMap.GetAllTaxiNodes, GetTaxiMapID())
+	if not ok or type(list) ~= "table" then return end
+	local known = ns.char.flightsKnown or {}
+	ns.root.flightNames = ns.root.flightNames or {}
+	for _, node in ipairs(list) do
+		if node.slotIndex and node.nodeID then
+			local kind = TaxiNodeGetType(node.slotIndex)
+			if LEARNED[kind] then known[node.nodeID] = true end
+			local name = node.name
+			if type(name) == "string" and name ~= "" and not ns.IsSecret(name) then
+				ns.root.flightNames[node.nodeID] = name
+			end
+		end
+	end
+	ns.char.flightsKnown = known
+end
+
+local function FlightName(id)
+	local name = ns.root and ns.root.flightNames and ns.root.flightNames[id]
+	if name then return name:match("^[^,]+") or name end
+	return "?"
+end
+
+-- seconds of a direct flight: as Sundry measured it, or from its length
+local function FlightTime(from, to, length)
+	local times = type(SundryDB) == "table" and type(SundryDB.flightTimes) == "table" and SundryDB.flightTimes
+	local t = times and tonumber(times[("n%d>n%d"):format(from, to)])
+	return t or length / FLIGHT_SPEED, t ~= nil
+end
+
+local function MineFlight(factions)
+	local mine = UnitFactionGroup("player")
+	return factions == 3 or (factions == 1 and mine == "Alliance") or (factions == 2 and mine == "Horde")
+end
+
+---------------------------------------------------------------------------
 -- The graph: zones, and the ways between them
 ---------------------------------------------------------------------------
 -- the ship route with the same docks (for its timetable), or nil
@@ -114,6 +169,19 @@ function P:Graph()
 	for _, t in ipairs(TRAMS) do
 		Add(t[1], t[2], t[3], { kind = "tram" })
 		Add(t[2], t[1], t[3], { kind = "tram" })
+	end
+	local known, flights = Known(), ns.FLIGHTS
+	if known and flights then
+		for _, hop in ipairs(flights.hops) do
+			local a, b = flights.nodes[hop[1]], flights.nodes[hop[2]]
+			if a and b and known[hop[1]] and known[hop[2]] and MineFlight(a[4]) and MineFlight(b[4]) then
+				local za, zb = ZoneAt(a[1], a[2], a[3]), ZoneAt(b[1], b[2], b[3])
+				if za and zb and za ~= zb then
+					local t = FlightTime(hop[1], hop[2], hop[3])
+					Add(za, zb, t + FLIGHT_EXTRA, { kind = "flight", from = hop[1], dest = hop[2], time = t })
+				end
+			end
+		end
 	end
 	local docks = ns.TRANSPORTS and ns.TRANSPORTS.docks or {}
 	for _, route in ipairs(ns.TRANSPORTS and ns.TRANSPORTS.routes or {}) do
@@ -171,7 +239,8 @@ function P:Find(start, goal)
 	while zone ~= start do
 		local p = prev[zone]
 		table.insert(steps, 1, { from = p.from, to = zone, kind = p.step.kind, ship = p.step.ship,
-			shipKind = p.step.shipKind, dock = p.step.from, dest = p.step.dest, crossing = p.step.crossing })
+			shipKind = p.step.shipKind, dock = p.step.from, dest = p.step.dest, crossing = p.step.crossing,
+			time = p.step.time })
 		zone = p.from
 	end
 	return steps
@@ -210,7 +279,12 @@ function P:Points()
 	if x and not ns.IsSecret(x) and not ns.IsSecret(instance) then points[1] = { instance, x, y, "walk" } end
 	local docks = ns.TRANSPORTS and ns.TRANSPORTS.docks or {}
 	for _, s in ipairs(self.steps or {}) do
-		if s.kind == "ship" then
+		if s.kind == "flight" then
+			local nodes = ns.FLIGHTS.nodes
+			local a, b = nodes[s.dock], nodes[s.dest]
+			points[#points + 1] = { a[1], a[2], a[3], "walk" }
+			points[#points + 1] = { b[1], b[2], b[3], "flight" }
+		elseif s.kind == "ship" then
 			local a, b = docks[s.dock], docks[s.dest]
 			points[#points + 1] = { a[3], a[4], a[5], "walk" }
 			points[#points + 1] = { b[3], b[4], b[5], "ship" }
@@ -309,17 +383,28 @@ function P:UpdatePanel()
 		lines[1] = "|cffff6060" .. self.error .. "|r"
 	else
 		local T = ns.transports
-		local walk
+		local walk, fly, flyTime
 		local function Flush()
 			if walk then
 				lines[#lines + 1] = L.PLAN_WALK:format(table.concat(walk, " > "))
 				walk = nil
 			end
+			if fly then
+				lines[#lines + 1] = L.PLAN_FLY:format(table.concat(fly, " > ")) .. " |cff60ff60"
+					.. L.PLAN_FLY_TIME:format(Clock(flyTime)) .. "|r"
+				fly, flyTime = nil, nil
+			end
 		end
 		for _, s in ipairs(self.steps) do
 			if s.kind == "walk" then
+				if fly then Flush() end
 				walk = walk or { MapName(s.from) }
 				walk[#walk + 1] = MapName(s.to)
+			elseif s.kind == "flight" then
+				if walk then Flush() end
+				fly = fly or { FlightName(s.dock) }
+				fly[#fly + 1] = FlightName(s.dest)
+				flyTime = (flyTime or 0) + (s.time or 0)
 			else
 				Flush()
 				if s.kind == "tram" then
@@ -403,8 +488,13 @@ function P:Setup()
 	-- as you travel, the way starts where you are
 	local events = CreateFrame("Frame")
 	events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-	events:SetScript("OnEvent", function()
-		if P.goal then P:Plan(P.goal) end
+	events:RegisterEvent("TAXIMAP_OPENED")
+	events:SetScript("OnEvent", function(_, event)
+		if event == "TAXIMAP_OPENED" then
+			P:LearnFlights()
+		elseif P.goal then
+			P:Plan(P.goal)
+		end
 	end)
 end
 
