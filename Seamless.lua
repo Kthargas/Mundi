@@ -8,6 +8,8 @@ local ADDON, ns = ...
 -- * Zooming in until a zone fills the view opens that zone's map, at the same view. Zooming out of a
 --   zone at its widest zoom opens the continent at the same view; out of a continent, the world.
 -- * A click on a zone opens it at the view you are looking at (Blizzard's click when you are zoomed out).
+-- * Dragging a zone map past its edge opens the continent at the same view, and the drag goes on there;
+--   let go where another zone fills the view and that zone opens.
 -- The pictures are the game's own (the pieces Blizzard shows once an area is explored, listed in
 -- Data/MapReveal.lua). Drawn on a frame of Mundi's own on the map canvas, below every pin.
 -- Taint: opening another map from addon code taints the world map, as with the cave maps. Until a
@@ -234,6 +236,56 @@ function S:OnClick(button)
 	return true
 end
 
+-- Dragging past a zone map's edge: the continent takes over at the same view.
+local DRAG_PX = 40
+function S:UpdateDrag()
+	local map = WorldMapFrame
+	local sc = map.ScrollContainer
+	local button = sc.mouseButtonInfo and sc.mouseButtonInfo.LeftButton
+	if not (button and button.down and button.startX) then return end
+	if self.switching or self.dragged or not Enabled() or IsInInstance() then return end
+	local mapID = map:GetMapID()
+	local mapType, info = MapType(mapID)
+	if mapType ~= ZONE or not (info.parentMapID and info.parentMapID > 0) then return end
+	local parent = info.parentMapID
+	if not IsParentType(MapType(parent)) then return end
+	local cx, cy = sc:GetCursorPosition()
+	local dx, dy = cx - button.startX, cy - button.startY
+	local vl, vr, vt, vb = ViewRect(sc)
+	if not vl then return end
+	local e = 0.002
+	-- the cursor pulls the map one way, the view would have to go past the edge on the other side
+	local out = (dx > DRAG_PX and vl <= e) or (dx < -DRAG_PX and vr >= 1 - e)
+		or (dy > DRAG_PX and vb >= 1 - e) or (dy < -DRAG_PX and vt <= e)
+	if not out then return end
+	local left, right, top, bottom = C_Map.GetMapRectOnMap(mapID, parent)
+	if not (left and right > left and bottom > top) then return end
+	local w, h = right - left, bottom - top
+	self.dragged = true
+	self:Open(parent, left + vl * w, left + vr * w, top + vt * h, top + vb * h)
+end
+
+-- Let go after such a drag: the zone that fills the view opens.
+function S:OnMouseUp(button)
+	if button ~= "LeftButton" or not self.dragged then return end
+	self.dragged = nil
+	if not Enabled() or IsInInstance() then return end
+	local map = WorldMapFrame
+	local sc = map.ScrollContainer
+	local mapID = map:GetMapID()
+	if not IsParentType(MapType(mapID)) then return end
+	local vl, vr, vt, vb = ViewRect(sc)
+	if not vl then return end
+	local info = C_Map.GetMapInfoAtPosition(mapID, (vl + vr) / 2, (vt + vb) / 2)
+	if not (info and info.mapID ~= mapID and info.mapType == ZONE) then return end
+	local left, right, top, bottom = C_Map.GetMapRectOnMap(info.mapID, mapID)
+	if not (left and right > left and bottom > top) then return end
+	if (vr - vl) <= (right - left) * 1.02 or (vb - vt) <= (bottom - top) * 1.02 then
+		local cl, cr, ct, cb = ToChild(vl, vr, vt, vb, left, right, top, bottom)
+		self:Open(info.mapID, cl, cr, ct, cb)
+	end
+end
+
 ---------------------------------------------------------------------------
 
 function S:Setup()
@@ -274,6 +326,7 @@ function S:Setup()
 		end)
 	end
 	sc:HookScript("OnMouseWheel", function(_, delta) S:OnWheel(delta) end)
+	sc:HookScript("OnMouseUp", function(_, button) S:OnMouseUp(button) end)
 	if map.AddCanvasClickHandler then
 		map:AddCanvasClickHandler(function(_, button) return S:OnClick(button) end, 100)
 	end
@@ -288,7 +341,11 @@ function S:Setup()
 	events:SetScript("OnEvent", function() if map:IsShown() then S:Draw() end end)
 
 	local driver = CreateFrame("Frame", nil, map)
-	driver:SetScript("OnUpdate", function() S:UpdateAlpha() end)
+	driver:SetScript("OnUpdate", function()
+		S:UpdateAlpha()
+		S:UpdateDrag()
+	end)
+	driver:SetScript("OnHide", function() S.dragged = nil end)
 	self.ready = true
 end
 
