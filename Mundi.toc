@@ -41,6 +41,7 @@ MapButton.lua
 Search.lua
 Data\DungeonAtlas.lua
 Atlas.lua
+Data\Flights.lua
 Planner.lua
 Options.lua
 Setup.lua
