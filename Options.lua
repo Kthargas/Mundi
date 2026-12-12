@@ -209,7 +209,6 @@ end
 function O:BuildWorldMap(category, layout)
 	Header(layout, L.SECTION_WORLDMAP)
 	self:Checkbox(category, "worldmap", "coords", L.WM_COORDS, L.WM_COORDS_TT)
-	self:Checkbox(category, "worldmap", "seamless", L.WM_SEAMLESS, L.WM_SEAMLESS_TT)
 	self:Checkbox(category, "worldmap", "caves", L.WM_CAVES, L.WM_CAVES_TT)
 	self:Dropdown(category, "worldmap", "fog", L.WM_FOG, L.WM_FOG_TT, {
 		{ key = "BLIZZARD", label = L.WM_FOG_ON },

@@ -3,7 +3,7 @@
 ## Notes: Square, Blizzard-styled minimap and world map tweaks for WoW Forever, with an addon button collector.
 ## Notes-deDE: Quadratische Minimap und Weltkarten-Verbesserungen im Blizzard-Stil für WoW Forever, mit Sammel-Button für Addon-Buttons.
 ## Author: Kthargas
-## Version: 1.5.0-test2
+## Version: 1.4.0
 ## IconTexture: Interface\AddOns\Mundi\Textures\Icon
 ## SavedVariables: MundiDB, SquareMapDB
 ## AddonCompartmentFunc: Mundi_OnAddonCompartmentClick
@@ -24,7 +24,6 @@ Data\MinimapTiles.lua
 WorldDetail.lua
 Data\MapReveal.lua
 WorldReveal.lua
-Seamless.lua
 Levels.lua
 Data\Transports.lua
 Transports.lua
