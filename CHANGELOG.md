@@ -4,6 +4,7 @@
 
 - **Flights in the travel planner**: the way now also takes flights between the flight masters your character knows. Mundi notes them each time you open a flight master's map, so open one once per character. Several flights in a row are listed as one step with the time they take: the times Sundry has measured, if you use it, otherwise worked out from the length of the flight. The flight network comes from OpenMap (MIT License).
 - The zone tooltip on the continent map follows the cursor smoothly (it moved only ten times a second).
+- Ship and zeppelin routes no longer write "to Eastern Kingdoms" and the like on the map; hover the end of a route to see where it goes.
 
 ## 1.4.0 - 2026-12-11
 

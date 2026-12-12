@@ -213,18 +213,27 @@ local function AddLine(route, x1, y1, x2, y2, sea)
 	pair.shadow:Show()
 end
 
+-- Where a way leaves the map for another continent: no text on the map (too busy), only a hover spot at the
+-- line's end whose tooltip names the continent.
+local function NoteEnter(f)
+	if not f.label or f.label == "" then return end
+	GameTooltip:SetOwner(f, "ANCHOR_RIGHT")
+	GameTooltip:AddLine(f.label, 1, 0.82, 0)
+	GameTooltip:Show()
+end
+
 local function Note(i)
 	local holder = T.holder
 	local f = holder.notes[i]
 	if not f then
 		f = CreateFrame("Frame", nil, holder)
-		f:SetSize(1, 1)
+		f:SetSize(18, 18)
 		f:SetFrameLevel(holder:GetFrameLevel() + 2)
-		local text = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-		local font, size = text:GetFont()
-		if font then text:SetFont(font, size, "OUTLINE") end
-		text:SetPoint("CENTER")
-		f.text = text
+		-- the tooltip on mouseover, but clicks go on to the map below
+		f:EnableMouse(true)
+		if f.SetMouseClickEnabled then f:SetMouseClickEnabled(false) end
+		f:SetScript("OnEnter", NoteEnter)
+		f:SetScript("OnLeave", GameTooltip_Hide)
 		holder.notes[i] = f
 	end
 	return f
@@ -387,7 +396,7 @@ function T:Build()
 	for i = 1, notes do
 		local f = holder.notes[i]
 		local name = ContinentName(f.cont)
-		f.text:SetText(name and L.TR_ONWARD:format(name) or "")
+		f.label = name and L.TR_ONWARD:format(name) or ""
 		f:Show()
 	end
 	holder.noteCount = notes

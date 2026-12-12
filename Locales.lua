@@ -425,6 +425,7 @@ L.WM_EXTRA_ZOOM_TT = "Zone maps zoom closer than Blizzard's map, each step 1.5 t
 L.NEWS = {
 	"Travel planner with flights: the flight masters your character knows (open a flight master's map once), flight times from Sundry if you use it.",
 	"The zone tooltip on the continent map follows the cursor smoothly.",
+	"Ship and zeppelin routes: where they lead now shows on hover instead of as text on the map.",
 }
 
 if GetLocale() == "deDE" then
@@ -785,6 +786,7 @@ if GetLocale() == "deDE" then
 	L.NEWS = {
 		"Reiseplaner mit Flügen: die Flugmeister, die dein Charakter kennt (einmal die Karte eines Flugmeisters öffnen), Flugzeiten von Sundry, wenn du es nutzt.",
 		"Der Zonen-Tooltip auf der Kontinentkarte folgt dem Mauszeiger jetzt flüssig.",
+		"Schiffs- und Zeppelinrouten: wohin sie führen, steht jetzt im Tooltip statt als Text auf der Karte.",
 	}
 	L.SHAPE = "Form"
 	L.SHAPE_TT = "Eckig: Mundis eigene Karte mit Rahmen, Größe und Kopfzeile. Rund: Blizzards runde Minimap, wie sie ist; nur die Kopfzeile kommt von Mundi."
