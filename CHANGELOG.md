@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 - 2026-12-12
+
+- **Flights in the travel planner**: the way now also takes flights between the flight masters your character knows. Mundi notes them each time you open a flight master's map, so open one once per character. Several flights in a row are listed as one step with the time they take: the times Sundry has measured, if you use it, otherwise worked out from the length of the flight. The flight network comes from OpenMap (MIT License).
+- The zone tooltip on the continent map follows the cursor smoothly (it moved only ten times a second).
+
 ## 1.4.0 - 2026-12-11
 
 - **Mundi button on the world map**: top right on the map. Left click opens a menu to switch Mundi's map features on and off, plan a way and open the dungeon atlas; right click opens the options.

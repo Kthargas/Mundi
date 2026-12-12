@@ -45,7 +45,7 @@ own settings window (Esc > Options > AddOns > Mundi, with the pages Header, Addo
 - Ships live: where each boat, zeppelin and airship is right now, and the docks' tooltips count down to the next departure. A ship's clock is set when you ride it, or by players with NauticusClassic nearby, in your guild or group (Mundi only asks them, it never sends its own measurements).
 - Mundi button (top right on the map): a menu to switch the map features on and off, plan a way and open the dungeon atlas. Next to it a search field for zones, dungeons, raids, harbours and fishing zones; matches light up, the map is never switched.
 - Dungeon and raid entrances with their level ranges; a click opens the dungeon atlas (Blizzard's maps of the classic dungeons, floor by floor, with the bosses).
-- Travel planner: the way to the zone shown, on foot, by ship, zeppelin and tram, drawn on the map with live departure times.
+- Travel planner: the way to the zone shown, on foot, by ship, zeppelin, tram and flight (the flight masters you know, flight times from Sundry when it is installed), drawn on the map with live departure times.
 - Zone tooltip on the continent map: level range, exploration with the missing areas lit up, fishing skill, dungeons.
 - Arrows at zone crossings, learned as you travel. Breadcrumb trail (off by default).
 
@@ -107,6 +107,6 @@ MIT, see [LICENSE](LICENSE).
 
 ## Credits
 
-The tables of minimap tiles (`Data/MinimapTiles.lua`, minimap detail on the world map) the map pieces of unexplored areas (`Data/MapReveal.lua`) and the docks and routes of boats and zeppelins (`Data/Transports.lua`), the dungeon entrances (`Data/Dungeons.lua`), the dungeon maps and bosses (`Data/DungeonAtlas.lua`) and the fishing levels (`Data/Fishing.lua`, collected there from the cMaNGOS project's classic-db) come from [OpenMap](https://github.com/openmap-world/openmap), MIT License, copyright (c) 2026 OpenMap contributors.
+The tables of minimap tiles (`Data/MinimapTiles.lua`, minimap detail on the world map) the map pieces of unexplored areas (`Data/MapReveal.lua`) and the docks and routes of boats and zeppelins (`Data/Transports.lua`), the dungeon entrances (`Data/Dungeons.lua`), the dungeon maps and bosses (`Data/DungeonAtlas.lua`) and the flight network (`Data/Flights.lua`) and the fishing levels (`Data/Fishing.lua`, collected there from the cMaNGOS project's classic-db) come from [OpenMap](https://github.com/openmap-world/openmap), MIT License, copyright (c) 2026 OpenMap contributors.
 
 The ships' timetables (`Data/Ships.lua`) and the way their times are kept and shared come from [NauticusClassicResurrected](https://github.com/sam-k-taylor/NauticusClassicResurrected), MIT License, copyright (c) 2020 psynct.

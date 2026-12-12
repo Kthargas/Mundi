@@ -423,11 +423,8 @@ L.WM_FOG_DIM = "Darkened"
 L.WM_EXTRA_ZOOM = "Extra zoom steps"
 L.WM_EXTRA_ZOOM_TT = "Zone maps zoom closer than Blizzard's map, each step 1.5 times. On these steps the minimap detail covers the map completely. Not inside instances and battlegrounds. Takes effect the next time a map opens."
 L.NEWS = {
-	"A Mundi button on the world map: switch map features on and off, plan a way, open the dungeon atlas. Next to it a search field.",
-	"Dungeon and raid entrances with level ranges, and a dungeon atlas with Blizzard's maps and the bosses (/mundi atlas).",
-	"Travel planner: open the map of a zone and choose \"Plan the way here\" in the Mundi button's menu.",
-	"Zone tooltip on the continent map: exploration with the missing areas lit up, fishing skill, dungeons.",
-	"Arrows at zone crossings (learned as you travel), docks and ships on the minimap, departure reminder, compass letters, breadcrumb trail (off by default).",
+	"Travel planner with flights: the flight masters your character knows (open a flight master's map once), flight times from Sundry if you use it.",
+	"The zone tooltip on the continent map follows the cursor smoothly.",
 }
 
 if GetLocale() == "deDE" then
@@ -786,11 +783,8 @@ if GetLocale() == "deDE" then
 	L.WELCOME_FADE_TT = "Die Kopfzeile erscheint, wenn die Maus über der Karte ist; Post bleibt sichtbar."
 	L.WELCOME_LAYOUT_TT = "Schließt dieses Fenster und öffnet den Layout-Editor."
 	L.NEWS = {
-		"Ein Mundi-Knopf auf der Weltkarte: Kartenfunktionen ein- und ausschalten, Wege planen, Dungeon-Atlas öffnen. Daneben ein Suchfeld.",
-		"Dungeon- und Raideingänge mit Levelbereich, und ein Dungeon-Atlas mit Blizzards Karten und den Bossen (/mundi atlas).",
-		"Reiseplaner: Karte einer Zone öffnen und im Menü des Mundi-Knopfs \"Weg hierher planen\" wählen.",
-		"Zonen-Tooltip auf der Kontinentkarte: Erkundung mit leuchtenden fehlenden Gebieten, Angelskill, Dungeons.",
-		"Pfeile an Zonenübergängen (lernt Mundi beim Reisen), Häfen und Schiffe auf der Minimap, Abfahrtswecker, Kompassbuchstaben, Brotkrumenspur (standardmäßig aus).",
+		"Reiseplaner mit Flügen: die Flugmeister, die dein Charakter kennt (einmal die Karte eines Flugmeisters öffnen), Flugzeiten von Sundry, wenn du es nutzt.",
+		"Der Zonen-Tooltip auf der Kontinentkarte folgt dem Mauszeiger jetzt flüssig.",
 	}
 	L.SHAPE = "Form"
 	L.SHAPE_TT = "Eckig: Mundis eigene Karte mit Rahmen, Größe und Kopfzeile. Rund: Blizzards runde Minimap, wie sie ist; nur die Kopfzeile kommt von Mundi."
