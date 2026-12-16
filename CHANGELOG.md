@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 - 2026-12-16
+
+- **Dungeon map**: opening the world map inside a classic dungeon or raid shows Blizzard's map of it, floor by floor, with its bosses numbered (the dungeon atlas pictures). Arrows switch floors; "World map" or choosing another map on the map shows that one, and the Mundi button's menu brings the dungeon back. Option "Dungeon map inside instances", on by default. The game gives addons no position inside instances, so there is no arrow for you on it.
+- **Dungeon entrances**: a click on an entrance now shows the dungeon's map right on the world map, the same way (an entrance with several wings, like Scarlet Monastery, gets a button per wing). Shift-click opens the dungeon atlas window as before; so do entrances of Forever's new dungeons, which have no map.
+- **Mundi button** moved to the top left of the world map, below the buttons other addons put there, in the same size.
+- **Search** is no longer a field in the map's corner: "Search the map..." in the Mundi button's menu folds it out to the right of the button. Escape, or clicking elsewhere with the field empty, folds it back in.
+- Minimap detail on the world map covered only part of very large zone maps (the Barrens: the east and south east stayed painted and blurry when zoomed in). The whole zone gets it now.
+
+## 1.5.1 - 2026-12-12
+
+- Options, Actions page: a description that wraps to several lines no longer runs into the next row; each row is now as tall as its text.
+
 ## 1.5.0 - 2026-12-12
 
 - **Flights in the travel planner**: the way now also takes flights between the flight masters your character knows. Mundi notes them each time you open a flight master's map, so open one once per character. Several flights in a row are listed as one step with the time they take: the times Sundry has measured, if you use it, otherwise worked out from the length of the flight. The flight network comes from OpenMap (MIT License).

@@ -2,7 +2,8 @@ local ADDON, ns = ...
 
 -- The dungeon atlas: a window of Mundi's own with Blizzard's map of each classic dungeon and raid, floor by
 -- floor, its bosses numbered on it, and a list of all instances with their level ranges.
--- Opens with a click on a dungeon entrance on the world map, from the Mundi button's menu or /mundi atlas.
+-- Opens with Shift-click on a dungeon entrance on the world map (a plain click shows the dungeon's map on
+-- the world map itself, DungeonMap.lua), from the Mundi button's menu or /mundi atlas.
 -- Data: Data/DungeonAtlas.lua (maps and bosses) and Data/Dungeons.lua (entrances and levels).
 local A = {}
 ns:RegisterModule("atlas", A)
@@ -269,7 +270,11 @@ function A:Init()
 	local D = ns.dungeons
 	if D then
 		-- a click on an entrance opens its first instance (the one clicked, for an entrance of one)
-		D.OnIconClick = function(group) A:Show(group[1]) end
+		-- on the world map itself (Mundi's dungeon map), Shift-click or no map of it: this window
+		D.OnIconClick = function(group)
+			local M = ns.dungeonMap
+			if IsShiftKeyDown() or not (M and M:ShowInstance(group[1], group)) then A:Show(group[1]) end
+		end
 		D.onClickHint = L.ATLAS_CLICK
 	end
 end

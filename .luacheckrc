@@ -89,6 +89,7 @@ read_globals = {
 	"GetRealmName",
 	"GetSavedInstanceInfo",
 	"GetSubZoneText",
+	"GetMinimapZoneText",
 	"GetTime",
 	"GetZoneText",
 	"HIGHLIGHT_FONT_COLOR",

@@ -43,8 +43,9 @@ own settings window (Esc > Options > AddOns > Mundi, with the pages Header, Addo
 - Level ranges: next to the zone name under the cursor and in the middle of every zone on a continent map, coloured by your level like quests. Both can be switched off.
 - Boats, zeppelins and airships: an icon on every harbour and zeppelin tower (tooltip: where the ships go), and the routes they sail as lines in their faction's colour, dashed over the open sea. Hovering a dock lights up its routes. Own faction and neutral or all; the routes can be switched off.
 - Ships live: where each boat, zeppelin and airship is right now, and the docks' tooltips count down to the next departure. A ship's clock is set when you ride it, or by players with NauticusClassic nearby, in your guild or group (Mundi only asks them, it never sends its own measurements).
-- Mundi button (top right on the map): a menu to switch the map features on and off, plan a way and open the dungeon atlas. Next to it a search field for zones, dungeons, raids, harbours and fishing zones; matches light up, the map is never switched.
-- Dungeon and raid entrances with their level ranges; a click opens the dungeon atlas (Blizzard's maps of the classic dungeons, floor by floor, with the bosses).
+- Mundi button (top left on the map, with the other addons' buttons): a menu to switch the map features on and off, plan a way and open the dungeon atlas. "Search the map..." in it folds out a search field for zones, dungeons, raids, harbours and fishing zones; matches light up, the map is never switched.
+- Dungeon map: inside a classic dungeon or raid the world map shows the dungeon's own map, floor by floor, with the bosses.
+- Dungeon and raid entrances with their level ranges; a click shows the dungeon's map on the world map, Shift-click opens the dungeon atlas (Blizzard's maps of the classic dungeons, floor by floor, with the bosses).
 - Travel planner: the way to the zone shown, on foot, by ship, zeppelin, tram and flight (the flight masters you know, flight times from Sundry when it is installed), drawn on the map with live departure times.
 - Zone tooltip on the continent map: level range, exploration with the missing areas lit up, fishing skill, dungeons.
 - Arrows at zone crossings, learned as you travel. Breadcrumb trail (off by default).
