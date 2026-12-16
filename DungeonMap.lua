@@ -12,7 +12,6 @@ local L = ns.L
 
 local PIC_W, PIC_H = 1002, 668   -- the picture in its 1024 x 768 of tiles
 local BAR_H = 34                  -- the bar along the bottom
-local PAD = 10                    -- room around the picture
 
 local function db() return ns.db.worldmap end
 
@@ -103,7 +102,7 @@ function M:Create()
 	bar:SetHeight(BAR_H)
 	local barBg = bar:CreateTexture(nil, "BACKGROUND")
 	barBg:SetAllPoints()
-	barBg:SetColorTexture(0, 0, 0, 0.75)
+	barBg:SetColorTexture(0, 0, 0, 0.6)
 	local line = bar:CreateTexture(nil, "BORDER")
 	line:SetPoint("TOPLEFT")
 	line:SetPoint("TOPRIGHT")
@@ -167,35 +166,30 @@ function M:Level()
 	if S and S.box and S.box:GetFrameLevel() <= level + 10 then S.box:SetFrameLevel(level + 20) end
 end
 
--- the picture as large as fits, its 3:2 kept, in the room left by the bar, the buttons in the map's
--- top left corner and a margin
+-- the picture fills the whole map, like the map it covers: its 3:2 kept, the little that sticks out
+-- (the map is nearly 3:2 too) cut off evenly; the bar lies over its bottom edge
 function M:Layout()
 	local f = self.frame
 	local w, h = f:GetSize()
 	if not (w and h) or w <= 0 or h <= 0 then return end
-	local left = PAD
-	local B = ns.mapButton
-	local column = B and B.column
-	local last = column and column[#column]
-	if last then left = math.max(left, last.x + last.w / 2 + 6) end
-	if B and B.button and B.button:IsShown() then
-		local bw = B.button:GetWidth()
-		local bx = (B.button:GetLeft() or 0) - (f:GetLeft() or 0)
-		left = math.max(left, bx + bw + 6)
-	end
-	local roomW, roomH = w - left - PAD, h - BAR_H - 2 * PAD
-	local scale = math.max(0.1, math.min(roomW / PIC_W, roomH / PIC_H))
+	local scale = math.max(w / PIC_W, h / PIC_H)
 	local pic = f.pic
 	pic:SetSize(PIC_W * scale, PIC_H * scale)
 	pic:ClearAllPoints()
-	pic:SetPoint("CENTER", f, "TOPLEFT", left + roomW / 2, -(PAD + roomH / 2))
+	pic:SetPoint("CENTER", f, "CENTER", 0, 0)
 	for i, t in ipairs(pic.tiles) do
 		t:SetSize(256 * scale, 256 * scale)
 		t:ClearAllPoints()
 		t:SetPoint("TOPLEFT", pic, "TOPLEFT", ((i - 1) % 4) * 256 * scale, -math.floor((i - 1) / 4) * 256 * scale)
 	end
 	f.legend:ClearAllPoints()
-	f.legend:SetPoint("TOPLEFT", pic, "TOPLEFT", 28 * scale, -110 * scale)
+	-- right of the buttons in the map's top left corner
+	local left = 60 * scale
+	local B = ns.mapButton
+	local column = B and B.column
+	local last = column and column[#column]
+	if last then left = math.max(left, last.x + last.w / 2 + 12) end
+	f.legend:SetPoint("TOPLEFT", f, "TOPLEFT", left, -110 * scale)
 	self.scale = scale
 	if self.atlas then self:SetFloor(self.floorIndex or 1) end
 end
