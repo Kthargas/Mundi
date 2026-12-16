@@ -125,7 +125,7 @@ L.PLAN_NO_START = "Mundi can't tell where you are right now."
 L.ATLAS_NO_MAP = "The game has no map of this one."
 L.ATLAS_BOSSES = "Bosses:"
 L.ATLAS_LEVEL = "Level"
-L.ATLAS_CLICK = "Click: open in the dungeon atlas"
+L.ATLAS_CLICK = "Click: show its map\nShift-click: open in the dungeon atlas"
 L.CMD_ATLAS = "open the dungeon atlas"
 L.WM_SEARCH = "Search field on the world map"
 L.WM_SEARCH_TT = "\"Search\" in the Mundi button's menu folds out a field to the right of the button: find zones, dungeons, raids and harbours. Matches light up on the map you are looking at."
@@ -431,6 +431,7 @@ L.WM_EXTRA_ZOOM_TT = "Zone maps zoom closer than Blizzard's map, each step 1.5 t
 L.NEWS = {
 	"Dungeon map: inside a classic dungeon or raid the world map shows the dungeon's map, floor by floor, with its bosses.",
 	"The Mundi button now sits top left on the map, below the other addons' buttons; \"Search the map...\" in its menu folds the search field out to the right.",
+	"A click on a dungeon entrance shows its map on the world map; Shift-click opens the dungeon atlas.",
 	"Minimap detail on big zone maps (the Barrens): the whole zone now gets it, not only two thirds.",
 }
 
@@ -554,7 +555,7 @@ if GetLocale() == "deDE" then
 	L.ATLAS_NO_MAP = "Für diese Instanz hat das Spiel keine Karte."
 	L.ATLAS_BOSSES = "Bosse:"
 	L.ATLAS_LEVEL = "Level"
-	L.ATLAS_CLICK = "Klick: im Dungeon-Atlas öffnen"
+	L.ATLAS_CLICK = "Klick: Karte zeigen\nShift-Klick: im Dungeon-Atlas öffnen"
 	L.CMD_ATLAS = "Dungeon-Atlas öffnen"
 	L.WM_SEARCH = "Suchfeld auf der Weltkarte"
 	L.WM_SEARCH_TT = "\"Suche\" im Menü des Mundi-Knopfs klappt rechts neben dem Knopf ein Feld aus: Zonen, Dungeons, Raids und Häfen finden. Treffer leuchten auf der gerade gezeigten Karte auf."
@@ -798,6 +799,7 @@ if GetLocale() == "deDE" then
 	L.NEWS = {
 		"Dungeonkarte: in einem klassischen Dungeon oder Raid zeigt die Weltkarte die Karte der Instanz, Ebene für Ebene, mit ihren Bossen.",
 		"Der Mundi-Knopf sitzt jetzt oben links auf der Karte, unter den Knöpfen anderer Addons; \"Karte durchsuchen...\" in seinem Menü klappt das Suchfeld nach rechts aus.",
+		"Ein Klick auf einen Dungeon-Eingang zeigt seine Karte auf der Weltkarte; Shift-Klick öffnet den Dungeon-Atlas.",
 		"Minimap-Details auf großen Zonenkarten (Brachland): die ganze Zone bekommt sie jetzt, nicht nur zwei Drittel.",
 	}
 	L.SHAPE = "Form"

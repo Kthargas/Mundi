@@ -1,7 +1,7 @@
 local ADDON, ns = ...
 
--- The dungeon's map on the world map: opening the map inside a classic dungeon or raid shows Blizzard's
--- own map of it (the same pictures as the dungeon atlas, Data/DungeonAtlas.lua), floor by floor, with its
+-- The dungeon's map on the world map: opening the map inside a classic dungeon or raid, or clicking a
+-- dungeon entrance on the map, shows Blizzard's own map of it (the same pictures as the dungeon atlas, Data/DungeonAtlas.lua), floor by floor, with its
 -- bosses numbered. Going to another map with the map's own buttons shows that map again; the Mundi
 -- button's menu brings the dungeon back.
 -- Mundi's own frame laid over the map's scroll frame: no pins, no data providers, no map calls.
@@ -92,6 +92,8 @@ function M:Create()
 	-- the instance and floor, bottom left; floors and "world map" bottom right
 	f.name = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	f.name:SetPoint("BOTTOMLEFT", 12, 34)
+	f.info = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	f.info:SetPoint("LEFT", f.name, "RIGHT", 10, -1)
 	f.floor = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	f.floor:SetPoint("TOPLEFT", f.name, "BOTTOMLEFT", 0, -4)
 	f.bosses = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -109,6 +111,9 @@ function M:Create()
 	f.prev:SetPoint("RIGHT", f.next, "LEFT", -4, 0)
 	f.prev:SetScript("OnClick", function() M:SetFloor(M.floorIndex - 1) end)
 	f.next:SetScript("OnClick", function() M:SetFloor(M.floorIndex + 1) end)
+
+	-- an entrance with several instances (Scarlet Monastery's wings): one button each, top right
+	f.wings = {}
 
 	f:SetScript("OnSizeChanged", function() M:Layout() end)
 	self.frame = f
@@ -170,7 +175,7 @@ function M:SetFloor(index)
 	local count = #atlas.floors
 	index = math.max(1, math.min(index, count))
 	self.floorIndex = index
-	if ns.char and self.instanceID then
+	if ns.char and self.instanceID and not self.group then
 		ns.char.dungeonFloor = ns.char.dungeonFloor or {}
 		ns.char.dungeonFloor[self.instanceID] = index
 	end
@@ -202,18 +207,87 @@ function M:SetFloor(index)
 	f.bosses:SetText(#names > 0 and (L.ATLAS_BOSSES .. "\n" .. table.concat(names, "\n")) or "")
 end
 
-function M:Show()
-	local atlas, instanceID = Current()
-	if not (atlas and self.frame and db().dungeonMap) then return self:Hide() end
+-- the floor a wing opens on: its own (by the wing's name), else the first
+local function WingFloor(atlas, inst)
+	local wing = inst[5]
+	local suffix = wing and wing:match(" %- (.+)$")
+	for i, floor in ipairs(atlas.floors) do
+		if wing and (floor.wing == wing or (suffix and floor.name == suffix)) then return i end
+	end
+	return 1
+end
+
+local function Range(inst)
+	return inst[2] == inst[3] and tostring(inst[2]) or ("%d-%d"):format(inst[2], inst[3])
+end
+
+-- the instance's level range and kind, coloured for your level
+local function Info(inst)
+	if not inst then return "" end
+	local V = ns.levels
+	local r, g, b = 1, 1, 1
+	if V and V.LevelColor then r, g, b = V.LevelColor(inst[2], inst[3]) end
+	local info = ("|cff%02x%02x%02x%s %s|r"):format(r * 255, g * 255, b * 255, L.ATLAS_LEVEL, Range(inst))
+	if inst[4] then info = info .. "  " .. L.DUNGEON_RAID end
+	return info
+end
+
+local function WingButtons(group, current)
+	local f = M.frame
+	for _, b in ipairs(f.wings) do b:Hide() end
+	if not group or #group < 2 then return end
+	local D = ns.dungeons
+	local prev
+	for i, inst in ipairs(group) do
+		local b = f.wings[i]
+		if not b then
+			b = Button(f, "")
+			b:SetScript("OnClick", function(self) M:ShowInstance(self.inst, M.group) end)
+			f.wings[i] = b
+		end
+		b.inst = inst
+		b:SetText(D and D.Name(inst) or tostring(inst[1]))
+		local text = b:GetFontString()
+		b:SetWidth((text and text:GetStringWidth() or 80) + 24)
+		b:ClearAllPoints()
+		if prev then b:SetPoint("TOPRIGHT", prev, "BOTTOMRIGHT", 0, -2) else b:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -12) end
+		b:SetEnabled(inst ~= current)
+		b:Show()
+		prev = b
+	end
+end
+
+function M:Open(atlas, instanceID, title, inst, floorIndex, group)
 	local f = self.frame
-	local fresh = self.instanceID ~= instanceID
-	self.atlas, self.instanceID = atlas, instanceID
-	f.name:SetText(GetRealZoneText and GetRealZoneText() or (GetInstanceInfo()))
+	self.atlas, self.instanceID, self.group = atlas, instanceID, group
+	f.name:SetText(title or "")
+	f.info:SetText(Info(inst))
+	WingButtons(group, inst)
 	self.shownOn = WorldMapFrame:GetMapID()
 	self:Level()
 	f:Show()
 	self:Layout()
-	self:SetFloor(fresh and GuessFloor(atlas, instanceID) or self.floorIndex or GuessFloor(atlas, instanceID))
+	self:SetFloor(floorIndex or 1)
+end
+
+-- inside an instance: the one you are in
+function M:Show()
+	local atlas, instanceID = Current()
+	if not (atlas and self.frame and db().dungeonMap) then return self:Hide() end
+	local fresh = self.instanceID ~= instanceID or self.group ~= nil
+	local floorIndex = (not fresh and self.floorIndex) or GuessFloor(atlas, instanceID)
+	local inst = ns.dungeons and ns.dungeons.Instance and ns.dungeons.Instance(instanceID)
+	self:Open(atlas, instanceID, GetRealZoneText and GetRealZoneText() or (GetInstanceInfo()), inst, floorIndex)
+end
+
+-- a dungeon entrance clicked on the map: that instance (the entrance's others as buttons); false when the
+-- game has no map of it
+function M:ShowInstance(inst, group)
+	local atlas = self.frame and inst and ns.DUNGEON_ATLAS and ns.DUNGEON_ATLAS[inst[1]]
+	if not (atlas and atlas.floors and #atlas.floors > 0) then return false end
+	local D = ns.dungeons
+	self:Open(atlas, inst[1], D and D.Name(inst) or "", inst, WingFloor(atlas, inst), group)
+	return true
 end
 
 function M:Hide()

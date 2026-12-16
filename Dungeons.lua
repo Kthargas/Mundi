@@ -91,6 +91,18 @@ end
 -- An entrance in world yards: given, or from its spot on a zone map (nil when the game can't say).
 local spots = {}
 
+-- the entry { instanceID, minLevel, maxLevel, ... } of an instance, or nil
+local byID
+function D.Instance(instanceID)
+	if not byID then
+		byID = {}
+		for _, group in ipairs(ns.DUNGEONS or {}) do
+			for _, inst in ipairs(group) do byID[inst[1]] = byID[inst[1]] or inst end
+		end
+	end
+	return byID[instanceID]
+end
+
 function D.WorldSpot(group)
 	if group.cont then return group.cont, group.x, group.y end
 	local s = spots[group]
