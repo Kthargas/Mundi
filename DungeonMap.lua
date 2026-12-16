@@ -11,6 +11,8 @@ ns:RegisterModule("dungeonMap", M)
 local L = ns.L
 
 local PIC_W, PIC_H = 1002, 668   -- the picture in its 1024 x 768 of tiles
+local BAR_H = 34                  -- the bar along the bottom
+local PAD = 10                    -- room around the picture
 
 local function db() return ns.db.worldmap end
 
@@ -89,28 +91,55 @@ function M:Create()
 	pic.pins = {}
 	f.pic = pic
 
-	-- the instance and floor, bottom left; floors and "world map" bottom right
-	f.name = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-	f.name:SetPoint("BOTTOMLEFT", 12, 34)
-	f.info = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	f.info:SetPoint("LEFT", f.name, "RIGHT", 10, -1)
-	f.floor = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	f.floor:SetPoint("TOPLEFT", f.name, "BOTTOMLEFT", 0, -4)
-	f.bosses = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	f.bosses:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -12)
-	f.bosses:SetJustifyH("LEFT")
-	f.bosses:SetJustifyV("TOP")
+	-- everything written and clicked lies on a frame above the picture
+	local over = CreateFrame("Frame", nil, f)
+	over:SetAllPoints(f)
+	f.over = over
 
-	f.world = Button(f, L.DMAP_WORLD)
+	-- a bar along the bottom: instance, level, floor; floor arrows and "world map" on the right
+	local bar = CreateFrame("Frame", nil, over)
+	bar:SetPoint("BOTTOMLEFT", 0, 0)
+	bar:SetPoint("BOTTOMRIGHT", 0, 0)
+	bar:SetHeight(BAR_H)
+	local barBg = bar:CreateTexture(nil, "BACKGROUND")
+	barBg:SetAllPoints()
+	barBg:SetColorTexture(0, 0, 0, 0.75)
+	local line = bar:CreateTexture(nil, "BORDER")
+	line:SetPoint("TOPLEFT")
+	line:SetPoint("TOPRIGHT")
+	line:SetHeight(1)
+	line:SetColorTexture(0.8, 0.65, 0.3, 0.5)
+	f.bar = bar
+	f.name = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	f.name:SetPoint("LEFT", bar, "LEFT", 12, 0)
+	f.info = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	f.info:SetPoint("LEFT", f.name, "RIGHT", 12, -1)
+
+	f.world = Button(bar, L.DMAP_WORLD)
 	f.world:SetWidth(math.max(90, (f.world:GetFontString() and f.world:GetFontString():GetStringWidth() or 70) + 24))
-	f.world:SetPoint("BOTTOMRIGHT", -40, 10)
+	f.world:SetPoint("RIGHT", bar, "RIGHT", -36, 0)
 	f.world:SetScript("OnClick", function() M:Hide() end)
-	f.next = Button(f, ">")
-	f.next:SetPoint("RIGHT", f.world, "LEFT", -12, 0)
-	f.prev = Button(f, "<")
-	f.prev:SetPoint("RIGHT", f.next, "LEFT", -4, 0)
+	f.next = Button(bar, ">")
+	f.next:SetPoint("RIGHT", f.world, "LEFT", -16, 0)
+	f.floor = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	f.floor:SetPoint("RIGHT", f.next, "LEFT", -8, 0)
+	f.prev = Button(bar, "<")
+	f.prev:SetPoint("RIGHT", f.floor, "LEFT", -8, 0)
 	f.prev:SetScript("OnClick", function() M:SetFloor(M.floorIndex - 1) end)
 	f.next:SetScript("OnClick", function() M:SetFloor(M.floorIndex + 1) end)
+
+	-- the bosses, top left on the picture's empty parchment
+	local legend = CreateFrame("Frame", nil, over)
+	local legendBg = legend:CreateTexture(nil, "BACKGROUND")
+	legendBg:SetAllPoints()
+	legendBg:SetColorTexture(0, 0, 0, 0.55)
+	legend.text = legend:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	legend.text:SetPoint("TOPLEFT", 8, -8)
+	legend.text:SetJustifyH("LEFT")
+	legend.text:SetJustifyV("TOP")
+	legend.text:SetSpacing(3)
+	legend:Hide()
+	f.legend = legend
 
 	-- an entrance with several instances (Scarlet Monastery's wings): one button each, top right
 	f.wings = {}
@@ -131,26 +160,42 @@ function M:Level()
 	end
 	if lowest and lowest - 1 > sc.Child:GetFrameLevel() + 50 then level = math.min(level, lowest - 1) end
 	f:SetFrameLevel(level)
+	f.pic:SetFrameLevel(level + 1)
+	f.over:SetFrameLevel(level + 8)
 	if B and B.button and B.button:GetFrameLevel() <= level + 10 then B.button:SetFrameLevel(level + 20) end
 	local S = ns.search
 	if S and S.box and S.box:GetFrameLevel() <= level + 10 then S.box:SetFrameLevel(level + 20) end
 end
 
--- the picture as large as fits, its 3:2 kept, in the middle
+-- the picture as large as fits, its 3:2 kept, in the room left by the bar, the buttons in the map's
+-- top left corner and a margin
 function M:Layout()
 	local f = self.frame
 	local w, h = f:GetSize()
 	if not (w and h) or w <= 0 or h <= 0 then return end
-	local scale = math.min(w / PIC_W, (h - 30) / PIC_H)
+	local left = PAD
+	local B = ns.mapButton
+	local column = B and B.column
+	local last = column and column[#column]
+	if last then left = math.max(left, last.x + last.w / 2 + 6) end
+	if B and B.button and B.button:IsShown() then
+		local bw = B.button:GetWidth()
+		local bx = (B.button:GetLeft() or 0) - (f:GetLeft() or 0)
+		left = math.max(left, bx + bw + 6)
+	end
+	local roomW, roomH = w - left - PAD, h - BAR_H - 2 * PAD
+	local scale = math.max(0.1, math.min(roomW / PIC_W, roomH / PIC_H))
 	local pic = f.pic
 	pic:SetSize(PIC_W * scale, PIC_H * scale)
 	pic:ClearAllPoints()
-	pic:SetPoint("CENTER", f, "CENTER", 0, 10)
+	pic:SetPoint("CENTER", f, "TOPLEFT", left + roomW / 2, -(PAD + roomH / 2))
 	for i, t in ipairs(pic.tiles) do
 		t:SetSize(256 * scale, 256 * scale)
 		t:ClearAllPoints()
 		t:SetPoint("TOPLEFT", pic, "TOPLEFT", ((i - 1) % 4) * 256 * scale, -math.floor((i - 1) / 4) * 256 * scale)
 	end
+	f.legend:ClearAllPoints()
+	f.legend:SetPoint("TOPLEFT", pic, "TOPLEFT", 28 * scale, -110 * scale)
 	self.scale = scale
 	if self.atlas then self:SetFloor(self.floorIndex or 1) end
 end
@@ -204,7 +249,14 @@ function M:SetFloor(index)
 			p:Show()
 		end
 	end
-	f.bosses:SetText(#names > 0 and (L.ATLAS_BOSSES .. "\n" .. table.concat(names, "\n")) or "")
+	local legend = f.legend
+	if #names > 0 then
+		legend.text:SetText("|cffffd100" .. L.ATLAS_BOSSES .. "|r\n" .. table.concat(names, "\n"))
+		legend:SetSize(legend.text:GetStringWidth() + 16, legend.text:GetStringHeight() + 16)
+		legend:Show()
+	else
+		legend:Hide()
+	end
 end
 
 -- the floor a wing opens on: its own (by the wing's name), else the first
@@ -241,7 +293,7 @@ local function WingButtons(group, current)
 	for i, inst in ipairs(group) do
 		local b = f.wings[i]
 		if not b then
-			b = Button(f, "")
+			b = Button(f.over, "")
 			b:SetScript("OnClick", function(self) M:ShowInstance(self.inst, M.group) end)
 			f.wings[i] = b
 		end
@@ -250,7 +302,7 @@ local function WingButtons(group, current)
 		local text = b:GetFontString()
 		b:SetWidth((text and text:GetStringWidth() or 80) + 24)
 		b:ClearAllPoints()
-		if prev then b:SetPoint("TOPRIGHT", prev, "BOTTOMRIGHT", 0, -2) else b:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -12) end
+		if prev then b:SetPoint("TOPRIGHT", prev, "BOTTOMRIGHT", 0, -2) else b:SetPoint("TOPRIGHT", f.pic, "TOPRIGHT", -12, -12) end
 		b:SetEnabled(inst ~= current)
 		b:Show()
 		prev = b
