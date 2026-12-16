@@ -10,7 +10,7 @@ local D = {}
 ns:RegisterModule("worlddetail", D)
 
 local TILE = 1600 / 3     -- yards per minimap tile
-local MAX_TILES = 160     -- a zone needs about 50
+local MAX_TILES = 512     -- most zones need about 50, the Barrens (the largest zone map) about 280
 local ZONE = 3            -- Enum.UIMapType.Zone
 
 local function db() return ns.db.worldmap end

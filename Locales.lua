@@ -128,7 +128,13 @@ L.ATLAS_LEVEL = "Level"
 L.ATLAS_CLICK = "Click: open in the dungeon atlas"
 L.CMD_ATLAS = "open the dungeon atlas"
 L.WM_SEARCH = "Search field on the world map"
-L.WM_SEARCH_TT = "Next to the Mundi button: find zones, dungeons, raids and harbours. Matches light up on the map you are looking at."
+L.WM_SEARCH_TT = "\"Search\" in the Mundi button's menu folds out a field to the right of the button: find zones, dungeons, raids and harbours. Matches light up on the map you are looking at."
+L.SEARCH_MENU = "Search the map..."
+L.WM_DUNGEON_MAP = "Dungeon map inside instances"
+L.WM_DUNGEON_MAP_TT = "Opening the world map inside a classic dungeon or raid shows Blizzard's map of it, floor by floor, with its bosses numbered. Choose another map on the map to see that one; the Mundi button's menu brings the dungeon back. The game gives addons no position inside instances, so there is no arrow for you on it."
+L.DMAP_SHOW = "Show the dungeon map"
+L.DMAP_HIDE = "Show the world map"
+L.DMAP_WORLD = "World map"
 L.SEARCH_HINT = "Search the map"
 L.SEARCH_TT = "Zones, dungeons, raids, harbours. Type \"fishing\" for the zones where fish bite for your skill. Matches light up on the map shown and are listed with where they are."
 L.SEARCH_MORE = "and %d more"
@@ -146,7 +152,7 @@ L.ZONE_EXPLORED_COUNT = "%d of %d"
 L.ZONE_EXPLORED_GLOW = "The areas still missing light up on the map."
 L.ZONE_FISHING = "Fishing"
 L.ZONE_FISHING_YOU = "(you: %d)"
-L.WM_MAP_BUTTON_TT = "A small Mundi button at the top right of the world map. Left click opens a menu to switch Mundi's map features on and off, right click opens the options."
+L.WM_MAP_BUTTON_TT = "A small Mundi button at the top left of the world map, below the other addons' buttons there. Left click opens a menu to switch Mundi's map features on and off, right click opens the options."
 L.MAP_BUTTON_TT = "Left click: switch map features on and off.\nRight click: options."
 L.MAP_BUTTON_OPTIONS = "All options..."
 L.SHIP_ALARM = "%s to %s leaves in %d seconds"
@@ -423,10 +429,9 @@ L.WM_FOG_DIM = "Darkened"
 L.WM_EXTRA_ZOOM = "Extra zoom steps"
 L.WM_EXTRA_ZOOM_TT = "Zone maps zoom closer than Blizzard's map, each step 1.5 times. On these steps the minimap detail covers the map completely. Not inside instances and battlegrounds. Takes effect the next time a map opens."
 L.NEWS = {
-	"Actions page in the options: long descriptions no longer overlap the next row.",
-	"Travel planner with flights: the flight masters your character knows (open a flight master's map once), flight times from Sundry if you use it.",
-	"The zone tooltip on the continent map follows the cursor smoothly.",
-	"Ship and zeppelin routes: where they lead now shows on hover instead of as text on the map.",
+	"Dungeon map: inside a classic dungeon or raid the world map shows the dungeon's map, floor by floor, with its bosses.",
+	"The Mundi button now sits top left on the map, below the other addons' buttons; \"Search the map...\" in its menu folds the search field out to the right.",
+	"Minimap detail on big zone maps (the Barrens): the whole zone now gets it, not only two thirds.",
 }
 
 if GetLocale() == "deDE" then
@@ -552,7 +557,13 @@ if GetLocale() == "deDE" then
 	L.ATLAS_CLICK = "Klick: im Dungeon-Atlas öffnen"
 	L.CMD_ATLAS = "Dungeon-Atlas öffnen"
 	L.WM_SEARCH = "Suchfeld auf der Weltkarte"
-	L.WM_SEARCH_TT = "Neben dem Mundi-Knopf: Zonen, Dungeons, Raids und Häfen finden. Treffer leuchten auf der gerade gezeigten Karte auf."
+	L.WM_SEARCH_TT = "\"Suche\" im Menü des Mundi-Knopfs klappt rechts neben dem Knopf ein Feld aus: Zonen, Dungeons, Raids und Häfen finden. Treffer leuchten auf der gerade gezeigten Karte auf."
+	L.SEARCH_MENU = "Karte durchsuchen..."
+	L.WM_DUNGEON_MAP = "Dungeonkarte in Instanzen"
+	L.WM_DUNGEON_MAP_TT = "Öffnest du die Weltkarte in einem klassischen Dungeon oder Raid, zeigt sie Blizzards Karte davon, Ebene für Ebene, mit nummerierten Bossen. Wählst du auf der Karte eine andere Karte, siehst du die; das Menü des Mundi-Knopfs holt den Dungeon zurück. Das Spiel verrät Addons in Instanzen keine Position, darum gibt es keinen Pfeil für dich darauf."
+	L.DMAP_SHOW = "Dungeonkarte zeigen"
+	L.DMAP_HIDE = "Weltkarte zeigen"
+	L.DMAP_WORLD = "Weltkarte"
 	L.SEARCH_HINT = "Karte durchsuchen"
 	L.SEARCH_TT = "Zonen, Dungeons, Raids, Häfen. Gib \"Angeln\" ein für die Zonen, in denen für deinen Skill etwas beißt. Treffer leuchten auf der gezeigten Karte auf und stehen mit ihrem Ort in der Liste."
 	L.SEARCH_MORE = "und %d weitere"
@@ -570,7 +581,7 @@ if GetLocale() == "deDE" then
 	L.ZONE_EXPLORED_GLOW = "Die noch fehlenden Gebiete leuchten auf der Karte."
 	L.ZONE_FISHING = "Angeln"
 	L.ZONE_FISHING_YOU = "(du: %d)"
-	L.WM_MAP_BUTTON_TT = "Ein kleiner Mundi-Knopf oben rechts auf der Weltkarte. Linksklick öffnet ein Menü, um Mundis Kartenfunktionen ein- und auszuschalten, Rechtsklick öffnet die Optionen."
+	L.WM_MAP_BUTTON_TT = "Ein kleiner Mundi-Knopf oben links auf der Weltkarte, unter den Knöpfen anderer Addons dort. Linksklick öffnet ein Menü, um Mundis Kartenfunktionen ein- und auszuschalten, Rechtsklick öffnet die Optionen."
 	L.MAP_BUTTON_TT = "Linksklick: Kartenfunktionen ein- und ausschalten.\nRechtsklick: Optionen."
 	L.MAP_BUTTON_OPTIONS = "Alle Optionen..."
 	L.SHIP_ALARM = "%s nach %s legt in %d Sekunden ab"
@@ -785,10 +796,9 @@ if GetLocale() == "deDE" then
 	L.WELCOME_FADE_TT = "Die Kopfzeile erscheint, wenn die Maus über der Karte ist; Post bleibt sichtbar."
 	L.WELCOME_LAYOUT_TT = "Schließt dieses Fenster und öffnet den Layout-Editor."
 	L.NEWS = {
-		"Aktionen-Seite in den Optionen: lange Beschreibungen überlappen die nächste Zeile nicht mehr.",
-		"Reiseplaner mit Flügen: die Flugmeister, die dein Charakter kennt (einmal die Karte eines Flugmeisters öffnen), Flugzeiten von Sundry, wenn du es nutzt.",
-		"Der Zonen-Tooltip auf der Kontinentkarte folgt dem Mauszeiger jetzt flüssig.",
-		"Schiffs- und Zeppelinrouten: wohin sie führen, steht jetzt im Tooltip statt als Text auf der Karte.",
+		"Dungeonkarte: in einem klassischen Dungeon oder Raid zeigt die Weltkarte die Karte der Instanz, Ebene für Ebene, mit ihren Bossen.",
+		"Der Mundi-Knopf sitzt jetzt oben links auf der Karte, unter den Knöpfen anderer Addons; \"Karte durchsuchen...\" in seinem Menü klappt das Suchfeld nach rechts aus.",
+		"Minimap-Details auf großen Zonenkarten (Brachland): die ganze Zone bekommt sie jetzt, nicht nur zwei Drittel.",
 	}
 	L.SHAPE = "Form"
 	L.SHAPE_TT = "Eckig: Mundis eigene Karte mit Rahmen, Größe und Kopfzeile. Rund: Blizzards runde Minimap, wie sie ist; nur die Kopfzeile kommt von Mundi."

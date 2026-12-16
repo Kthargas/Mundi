@@ -1,6 +1,7 @@
 local ADDON, ns = ...
 
--- A search field on the world map, next to the Mundi button: zones, dungeons and raids, harbours, and
+-- A search field on the world map: "Search" in the Mundi button's menu folds it out to the right of the
+-- button; it folds back in once it is empty and you click elsewhere. Zones, dungeons and raids, harbours, and
 -- "fishing" (the zones whose fish bite for your skill). Matches light up on the map you are looking at and
 -- are listed under the field with where they are; the map itself is never switched.
 -- Mundi's own frames; Blizzard's map code is never called.
@@ -12,6 +13,8 @@ local WORLD, CONTINENT, ZONE = 1, 2, 3
 local CONTINENTS = { 1415, 1414, 2521 }
 local MAX_LIST = 8
 local GLOW_PX = 46
+local BOX_W = 170
+local OPEN_TIME = 0.15
 
 local function db() return ns.db.worldmap end
 
@@ -110,14 +113,31 @@ function F:Create(button)
 	if not ok or not box then
 		box = CreateFrame("EditBox", nil, button:GetParent(), "InputBoxTemplate")
 	end
-	box:SetSize(150, 20)
+	box:SetSize(BOX_W, 20)
 	box:SetFrameLevel(button:GetFrameLevel())
 	box:SetAutoFocus(false)
-	box:SetPoint("RIGHT", button, "LEFT", -4, 0)
+	box:SetPoint("LEFT", button, "RIGHT", 6, 0)
 	if box.Instructions then box.Instructions:SetText(L.SEARCH_HINT) end
 	box:HookScript("OnTextChanged", function(self) F:Update(self:GetText()) end)
-	box:HookScript("OnEscapePressed", function(self) self:ClearFocus() end)
+	box:HookScript("OnEscapePressed", function(self)
+		self:SetText("")
+		self:ClearFocus()
+		F:Close()
+	end)
 	box:HookScript("OnEnterPressed", function(self) self:ClearFocus() end)
+	box:HookScript("OnEditFocusLost", function(self)
+		if self:GetText() == "" then F:Close() end
+	end)
+	-- folding out: grows from the button to the right
+	box:HookScript("OnUpdate", function(self, elapsed)
+		if not self.opening then return end
+		self.opening = self.opening + elapsed
+		local p = math.min(1, self.opening / OPEN_TIME)
+		self:SetWidth(math.max(1, BOX_W * p))
+		self:SetAlpha(p)
+		if p >= 1 then self.opening = nil end
+	end)
+	box:Hide()
 	box:HookScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
 		GameTooltip:AddLine(L.SEARCH_HINT, 1, 0.82, 0)
@@ -135,7 +155,7 @@ function F:Create(button)
 		bg:SetAllPoints()
 		bg:SetColorTexture(0, 0, 0, 0.8)
 	end
-	list:SetPoint("TOPRIGHT", box, "BOTTOMRIGHT", 4, -2)
+	list:SetPoint("TOPLEFT", box, "BOTTOMLEFT", -8, -2)
 	list:SetFrameLevel(box:GetFrameLevel() + 5)
 	list.rows = {}
 	list:Hide()
@@ -279,6 +299,7 @@ function F:Setup()
 	if map.OnMapChanged then hooksecurefunc(map, "OnMapChanged", function() F:Draw() end) end
 	map:HookScript("OnHide", function()
 		F.box:ClearFocus()
+		if F.box:GetText() == "" then F:Close() end
 	end)
 	map.ScrollContainer.Child:HookScript("OnSizeChanged", function() F:Draw() end)
 	self:Apply()
@@ -305,14 +326,31 @@ function F:Init()
 	end)
 end
 
+-- from the Mundi button's menu
+function F:Open()
+	local box = self.box
+	if not box or not (db().mapSearch and db().mapButton) then return end
+	if not box:IsShown() then
+		box:SetWidth(1)
+		box:SetAlpha(0)
+		box.opening = 0
+		box:Show()
+	end
+	box:SetFocus()
+end
+
+function F:Close()
+	local box = self.box
+	if not box then return end
+	box.opening = nil
+	box:Hide()
+	if box:GetText() ~= "" then box:SetText("") end
+	self.found = nil
+	self.list:Hide()
+	self:Draw()
+end
+
 function F:Apply()
 	if not self.box then return end
-	local on = db().mapSearch and db().mapButton
-	self.box:SetShown(on)
-	if not on then
-		self.box:SetText("")
-		self.found = nil
-		self.list:Hide()
-		self:Draw()
-	end
+	if not (db().mapSearch and db().mapButton) then self:Close() end
 end

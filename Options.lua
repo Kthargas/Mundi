@@ -245,6 +245,7 @@ function O:BuildWorldMap(category, layout)
 	local buttonInit = self:Checkbox(category, "worldmap", "mapButton", L.WM_MAP_BUTTON, L.WM_MAP_BUTTON_TT)
 	DependsOn(self:Checkbox(category, "worldmap", "mapSearch", L.WM_SEARCH, L.WM_SEARCH_TT),
 		buttonInit, function() return ns.db.worldmap.mapButton end)
+	self:Checkbox(category, "worldmap", "dungeonMap", L.WM_DUNGEON_MAP, L.WM_DUNGEON_MAP_TT)
 	self:CVarCheckbox(category, "mapFade", "MUNDI_CVAR_MAPFADE", L.WM_FADE, L.WM_FADE_TT)
 end
 

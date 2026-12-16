@@ -59,6 +59,7 @@ ns.DEFAULTS = {
 		crossings = true,
 		trail = false,
 		mapSearch = true,
+		dungeonMap = true,
 	},
 	collector = {
 		enabled = true,

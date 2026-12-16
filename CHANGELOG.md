@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 - 2026-12-16
+
+- **Dungeon map**: opening the world map inside a classic dungeon or raid shows Blizzard's map of it, floor by floor, with its bosses numbered (the dungeon atlas pictures). Arrows switch floors; "World map" or choosing another map on the map shows that one, and the Mundi button's menu brings the dungeon back. Option "Dungeon map inside instances", on by default. The game gives addons no position inside instances, so there is no arrow for you on it.
+- **Mundi button** moved to the top left of the world map, below the buttons other addons put there, in the same size.
+- **Search** is no longer a field in the map's corner: "Search the map..." in the Mundi button's menu folds it out to the right of the button. Escape, or clicking elsewhere with the field empty, folds it back in.
+- Minimap detail on the world map covered only part of very large zone maps (the Barrens: the east and south east stayed painted and blurry when zoomed in). The whole zone gets it now.
+
 ## 1.5.1 - 2026-12-12
 
 - Options, Actions page: a description that wraps to several lines no longer runs into the next row; each row is now as tall as its text.
